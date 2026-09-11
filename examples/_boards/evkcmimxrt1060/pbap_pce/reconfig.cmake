@@ -8,7 +8,7 @@ mcux_add_source(
             middleware/edgefast_open/examples/_boards/${board}/pbap_pce/hardware_init.c
             middleware/edgefast_open/examples/_boards/${board}/pbap_pce/pin_mux.c
             middleware/edgefast_open/examples/_boards/${board}/pbap_pce/pin_mux.h
-    middleware/edgefast_open/examples/_boards/${board}/configs/mbedtls/mbedtls_user_config.h
+    middleware/edgefast_open/examples/_boards/${board}/configs/mbedtls/tf_psa_crypto_user_config.h
             components/wifi_bt_module/incl/wifi_bt_module_config.h
 )
 
@@ -59,7 +59,7 @@ mcux_add_macro(
        -DGATT_DB\
        -DFSL_DRIVER_TRANSFER_DOUBLE_WEAK_IRQ=0\
        -DFSL_FEATURE_FLASH_PAGE_SIZE_BYTES=4096\
-      -DMBEDTLS_USER_CONFIG_FILE=\\\"mbedtls_user_config.h\\\""
+      -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"tf_psa_crypto_user_config.h\\\""
 )
 mcux_add_macro(
     TOOLCHAINS armgcc
