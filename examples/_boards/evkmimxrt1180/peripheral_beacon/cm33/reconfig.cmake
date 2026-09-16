@@ -7,7 +7,7 @@ mcux_add_source(
     middleware/edgefast_open/examples/_boards/${board}/peripheral_beacon/${core_id}/hardware_init.c
     middleware/edgefast_open/examples/_boards/${board}/peripheral_beacon/${core_id}/pin_mux.c
     middleware/edgefast_open/examples/_boards/${board}/peripheral_beacon/${core_id}/pin_mux.h
-    middleware/edgefast_open/examples/_boards/${board}/configs/mbedtls/mbedtls_user_config.h
+    middleware/edgefast_open/examples/_boards/${board}/configs/mbedtls/tf_psa_crypto_user_config.h
 )
 mcux_add_include(
   BASE_PATH ${SdkRootDirPath}
@@ -33,7 +33,7 @@ mcux_add_macro(
       -DLFS_NO_INTRINSICS=1\
       -DMBEDTLS_MCUX_ELE_S400_API\
       -DSDIO_ENABLED=1\
-      -DMBEDTLS_USER_CONFIG_FILE=\\\"mbedtls_user_config.h\\\""
+      -DTF_PSA_CRYPTO_USER_CONFIG_FILE=\\\"tf_psa_crypto_user_config.h\\\""
 )
 
 mcux_add_macro(
