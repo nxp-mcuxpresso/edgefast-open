@@ -56,6 +56,9 @@ void BOARD_Init_TRNG(void)
 #include "mbedtls/build_info.h"
 #include "psa/crypto_types.h"
 #include "psa/crypto.h"
+#if defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000)
+#include "psa/crypto_driver_random.h"
+#endif
 
 /* Define TRNG0 alias for compatibility */
 #ifndef TRNG0
@@ -121,18 +124,16 @@ psa_status_t trng_get_entropy(uint32_t flags, size_t *estimate_bits, uint8_t *ou
     return status;
 }
 
-/* mbedTLS hardware entropy poll implementation */
-int mbedtls_hardware_poll(void *data, unsigned char *output, size_t len, size_t *olen)
+/* mbedTLS 4.x hardware entropy implementation */
+#if defined(MBEDTLS_VERSION_NUMBER) && (MBEDTLS_VERSION_NUMBER >= 0x04000000) && !defined(__ZEPHYR__)
+int mbedtls_platform_get_entropy(psa_driver_get_entropy_flags_t flags,
+                                 size_t *estimate_bits,
+                                 unsigned char *output, size_t output_size)
 {
-    (void)data;
-    
-    size_t estimate_bits = 0u;
-    psa_status_t status = trng_get_entropy(0u, &estimate_bits, output, len);
-
-    *olen = estimate_bits / 8u;
-
-    return (int)status;
+    return (int)trng_get_entropy((uint32_t)flags, estimate_bits,
+                                 output, output_size);
 }
+#endif /* MBEDTLS_VERSION_NUMBER >= 0x04000000 */
 
 void BOARD_BT_Reset(void)
 {
