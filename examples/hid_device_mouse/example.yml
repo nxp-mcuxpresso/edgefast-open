@@ -1,0 +1,27 @@
+hid_device_mouse:
+  section-type: application
+  contents:
+    meta_path: middleware/edgefast_open/examples/hid_device_mouse
+    project-root-path: boards/${board}/edgefast_open_examples/hid_device_mouse/${multicore_foldername}
+    document:
+      name: hid_device_mouse${core_id_suffix_name}
+      category: edgefast_open_examples/
+      brief: The Edgefast Bluetooth Classic HID Device mouse application.
+      example_readme:
+      - middleware/edgefast_open/examples/hid_device_mouse/readme.md
+      - middleware/edgefast_open/examples/_boards/${board}/hid_device_mouse/example_board_readme.md
+      - ${board_root}/${board}/examples_shared_readme.md
+  boards:
+    evkbmimxrt1170@cm7:
+    - -armgcc@debug
+    - -armgcc@release
+    - -armgcc@sdram_debug
+    - -armgcc@sdram_release
+    - -iar@debug
+    - -iar@release
+    - -iar@sdram_debug
+    - -iar@sdram_release
+    - -mdk@debug
+    - -mdk@release
+    - -mdk@sdram_debug
+    - -mdk@sdram_release
