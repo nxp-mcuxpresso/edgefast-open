@@ -30,11 +30,11 @@
  * umr2bms bridges 2 CIS streams onto 2 BIS channels. It does not locally play
  * audio, so it only needs to count 2EL SyncSignal edges (BOARD_SyncSignal_*),
  * not the SAI0_TX_SYNC/BCLK offset measured by the unicast_media_receiver.
- * PIO1_2 is WAKE__TPM_1 channel 0 (the 2EL SyncSignal). It is captured on
+ * PIO1_2 is WAKE__QTPM_1 channel 0 (the 2EL SyncSignal). It is captured on
  * TPM1 input capture and each rising edge increments a running counter.
  */
-#define SyncSignal_TPM       (WAKE__TPM_1)
-#define SyncSignal_TPM_Irq   (WAKE_QTPM1_IRQn)
+#define SyncSignal_TPM       (WAKE__QTPM_1)
+#define SyncSignal_TPM_Irq   (WAKE__QTPM_1_IRQn)
 #define SyncSignal_TPM_Ch    (kTPM_Chnl_0)
 /*${macro:end}*/
 
@@ -45,7 +45,7 @@ static volatile uint32_t SyncSignal_Index = 0; /* Running count of 2EL SyncSigna
 /*${function:start}*/
 static void BOARD_InitQTPMPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE_QTPM0_CH2, 0x80U); /* PIO1_2: WAKE__TPM_1 ch0, input buffer enable */
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE_QTPM0_CH2, 0x80U); /* PIO1_2: WAKE__QTPM_1 ch0, input buffer enable */
 }
 
 static void BOARD_SyncSignal_Init(void)
@@ -54,7 +54,7 @@ static void BOARD_SyncSignal_Init(void)
 
     BOARD_InitQTPMPins();
 
-    /* WAKE_QTPM0/1 share one functional clock root (qtpm0_fclk). Point it at
+    /* WAKE__QTPM_0/1 share one functional clock root (qtpm0_fclk). Point it at
      * the CGU AUDIO root so the timer counter has a functional clock; the exact
      * rate is not important here because only edge counts are used. */
     clock_root_config_t qtpmRootCfg = {
@@ -91,7 +91,7 @@ uint32_t BOARD_SyncSignal_Count(void)
     return SyncSignal_Index;
 }
 
-void WAKE_QTPM1_IRQHandler(void)
+void WAKE__QTPM_1_IRQHandler(void)
 {
     uint32_t flags = TPM_GetStatusFlags(SyncSignal_TPM);
 

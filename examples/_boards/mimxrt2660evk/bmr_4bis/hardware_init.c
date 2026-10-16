@@ -48,8 +48,8 @@
 #define DEMO_SAI_CLK_FREQ CLOCK_GetRootClockFreq(kCLOCK_Root_AUDIO_sai0_mclk0)
 
 /* QTPM - LE Audio sync signal.
- * PIO1_1 is WAKE__TPM_0 channel 1 (captures SAI0_TX_SYNC); PIO1_2 is
- * WAKE__TPM_1 channel 0 (captures the 2EL SyncSignal). These are 2 separate
+ * PIO1_1 is WAKE__QTPM_0 channel 1 (captures SAI0_TX_SYNC); PIO1_2 is
+ * WAKE__QTPM_1 channel 0 (captures the 2EL SyncSignal). These are 2 separate
  * TPM peripheral instances, linked through the TPM Global Time Base (GTB):
  * TPM0's counter free-runs and doubles as the GTB source; TPM1 references
  * that same GTB for its capture value instead of its own local counter, so
@@ -58,10 +58,10 @@
  * SyncTimer_TPM_Fs   (TPM0): captures SAI0_TX_SYNC, used for the BCLK/FS offset; also the GTB source.
  * SyncTimer_TPM_Sync (TPM1): captures the 2EL SyncSignal, used to measure BCLK drift; follows TPM0's GTB.
  */
-#define SyncTimer_TPM_Fs       (WAKE__TPM_0)
-#define SyncTimer_TPM_Sync     (WAKE__TPM_1)
-#define SyncTimer_TPM_Fs_Irq   (WAKE_QTPM0_IRQn)
-#define SyncTimer_TPM_Sync_Irq (WAKE_QTPM1_IRQn)
+#define SyncTimer_TPM_Fs       (WAKE__QTPM_0)
+#define SyncTimer_TPM_Sync     (WAKE__QTPM_1)
+#define SyncTimer_TPM_Fs_Irq   (WAKE__QTPM_0_IRQn)
+#define SyncTimer_TPM_Sync_Irq (WAKE__QTPM_1_IRQn)
 #define SyncTimer_TPM_Fs_Ch    (kTPM_Chnl_1)
 #define SyncTimer_TPM_Sync_Ch  (kTPM_Chnl_0)
 
@@ -229,7 +229,7 @@ uint32_t BOARD_SwitchAudioFreq(uint32_t sampleRate)
             .div = 40,
         };
         CLOCK_SetRootClock(kCLOCK_Root_MAIN_lpi2c1_fclk, &lpi2c1RootCfg);
-        /* WAKE_QTPM0/1 share one functional clock root (qtpm0_fclk), which
+        /* WAKE__QTPM_0/1 share one functional clock root (qtpm0_fclk), which
          * also carries the TPM0-provided global time base used by the LE
          * Audio sync capture. Divide the same AudioPLL output used for SAI0
          * MCLK0 down by the same factor, so the sync tick rate matches the
@@ -260,8 +260,8 @@ uint32_t BOARD_SwitchAudioFreq(uint32_t sampleRate)
 /*${function:start}*/
 static void BOARD_InitQTPMPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_1_WAKE_QTPM0_CH1, 0x80U); /* PIO1_1: WAKE__TPM_0 ch1, input buffer enable */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE_QTPM0_CH2, 0x80U); /* PIO1_2: WAKE__TPM_1 ch0, input buffer enable */
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_1_WAKE_QTPM0_CH1, 0x80U); /* PIO1_1: WAKE__QTPM_0 ch1, input buffer enable */
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE_QTPM0_CH2, 0x80U); /* PIO1_2: WAKE__QTPM_1 ch0, input buffer enable */
 }
 
 void BOARD_SyncTimer_Init(void (*sync_timer_callback)(uint32_t sync_index, uint64_t bclk_count))
@@ -321,7 +321,7 @@ void BORAD_SyncTimer_Stop(void)
     (void)TPM_StopTimer(SyncTimer_TPM_Fs);
 }
 
-void WAKE_QTPM0_IRQHandler(void)
+void WAKE__QTPM_0_IRQHandler(void)
 {
     uint32_t flags = TPM_GetStatusFlags(SyncTimer_TPM_Fs);
 
@@ -336,7 +336,7 @@ void WAKE_QTPM0_IRQHandler(void)
     SDK_ISR_EXIT_BARRIER;
 }
 
-void WAKE_QTPM1_IRQHandler(void)
+void WAKE__QTPM_1_IRQHandler(void)
 {
     uint32_t flags = TPM_GetStatusFlags(SyncTimer_TPM_Sync);
     uint32_t current_capture2_value;
