@@ -73,6 +73,30 @@ extern "C" {
  */
 #define LOG_MODULE_DECLARE(...) _LOG_MODULE_REGISTER_DISPATCH(_LOG_COUNT_ARGS(__VA_ARGS__), __VA_ARGS__)
 
+/*
+ * Rate-limited logging API shim.
+ *
+ * Upstream Zephyr provides LOG_<level>_RATELIMIT() and
+ * LOG_<level>_RATELIMIT_RATE() which suppress repeated messages within a
+ * configurable interval. Edgefast Open logs through the SDK log component
+ * (fsl_component_log.h), which has no rate-limit infrastructure, so these
+ * macros degrade to the plain log macros and the rate argument is discarded.
+ *
+ * When LOG_ENABLE is 0 the underlying LOG_xxx macros are already empty, so
+ * the forwarding macros expand to nothing as well.
+ */
+#define LOG_FATAL_RATELIMIT(...) LOG_FATAL(__VA_ARGS__)
+#define LOG_ERR_RATELIMIT(...)   LOG_ERR(__VA_ARGS__)
+#define LOG_WRN_RATELIMIT(...)   LOG_WRN(__VA_ARGS__)
+#define LOG_INF_RATELIMIT(...)   LOG_INF(__VA_ARGS__)
+#define LOG_DBG_RATELIMIT(...)   LOG_DBG(__VA_ARGS__)
+
+#define LOG_FATAL_RATELIMIT_RATE(rate, ...) LOG_FATAL(__VA_ARGS__)
+#define LOG_ERR_RATELIMIT_RATE(rate, ...)   LOG_ERR(__VA_ARGS__)
+#define LOG_WRN_RATELIMIT_RATE(rate, ...)   LOG_WRN(__VA_ARGS__)
+#define LOG_INF_RATELIMIT_RATE(rate, ...)   LOG_INF(__VA_ARGS__)
+#define LOG_DBG_RATELIMIT_RATE(rate, ...)   LOG_DBG(__VA_ARGS__)
+
 #if defined(__cplusplus)
 }
 #endif

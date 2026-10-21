@@ -11,11 +11,11 @@
 #include <zephyr/bluetooth/hci.h>
 #include <zephyr/bluetooth/buf.h>
 
-#include "common/bt_str.h"
+#include <common/bt_str.h>
 
-#include "host/hci_core.h"
-#include "host/conn_internal.h"
-#include "host/keys.h"
+#include <host/hci_core.h>
+#include <host/conn_internal.h>
+#include <host/keys.h>
 #include "br.h"
 #include "sco_internal.h"
 
@@ -904,6 +904,7 @@ int bt_br_init(void)
 	struct net_buf *rsp;
 	int err;
 	uint16_t default_link_policy_settings;
+	uint16_t policy_setting;
 
 	/* Read extended local features */
 	if (BT_FEAT_EXT_FEATURES(bt_dev.features)) {
@@ -1010,18 +1011,24 @@ int bt_br_init(void)
 	}
 
 	rp = (void *)rsp->data;
-	default_link_policy_settings = rp->default_link_policy_settings;
+	default_link_policy_settings = sys_le16_to_cpu(rp->default_link_policy_settings);
 	net_buf_drop(&rsp);
 
-	bool should_enable = IS_ENABLED(CONFIG_BT_DEFAULT_ROLE_SWITCH_ENABLE);
-	bool is_enabled = (default_link_policy_settings &
-			   BT_HCI_LINK_POLICY_SETTINGS_ENABLE_ROLE_SWITCH);
+	policy_setting = default_link_policy_settings;
 
-	/* Enable/Disable the default role switch */
-	if (should_enable != is_enabled) {
+	policy_setting &= ~BT_HCI_LINK_POLICY_SETTINGS_ENABLE_ROLE_SWITCH;
+	policy_setting &= ~BT_HCI_LINK_POLICY_SETTINGS_ENABLE_SNIFF_SWITCH;
+
+	if (IS_ENABLED(CONFIG_BT_DEFAULT_ROLE_SWITCH_ENABLE)) {
+		policy_setting |= BT_HCI_LINK_POLICY_SETTINGS_ENABLE_ROLE_SWITCH;
+	}
+
+	if (IS_ENABLED(CONFIG_BT_DEFAULT_SNIFF_MODE_ENABLE)) {
+		policy_setting |= BT_HCI_LINK_POLICY_SETTINGS_ENABLE_SNIFF_SWITCH;
+	}
+
+	if (default_link_policy_settings != policy_setting) {
 		struct bt_hci_cp_write_default_link_policy_settings *policy_cp;
-
-		default_link_policy_settings ^= BT_HCI_LINK_POLICY_SETTINGS_ENABLE_ROLE_SWITCH;
 
 		buf = bt_hci_cmd_alloc(K_FOREVER);
 		if (!buf) {
@@ -1029,7 +1036,7 @@ int bt_br_init(void)
 		}
 
 		policy_cp = net_buf_add(buf, sizeof(*policy_cp));
-		policy_cp->default_link_policy_settings = default_link_policy_settings;
+		policy_cp->default_link_policy_settings = sys_cpu_to_le16(policy_setting);
 
 		err = bt_hci_cmd_send_sync(BT_HCI_OP_WRITE_DEFAULT_LINK_POLICY_SETTINGS, buf, NULL);
 		if (err) {
@@ -1084,6 +1091,10 @@ int bt_br_discovery_start(const struct bt_br_discovery_param *param,
 
 	LOG_DBG("");
 
+	if (!atomic_test_bit(bt_dev.flags, BT_DEV_READY)) {
+		return -EAGAIN;
+	}
+
 	if (!valid_br_discov_param(param, cnt)) {
 		return -EINVAL;
 	}
@@ -1110,6 +1121,7 @@ int bt_br_discovery_start(const struct bt_br_discovery_param *param,
 
 int bt_br_discovery_stop(void)
 {
+	bool resolving_names = false;
 	int err;
 	int i;
 
@@ -1117,11 +1129,6 @@ int bt_br_discovery_stop(void)
 
 	if (!atomic_test_bit(bt_dev.flags, BT_DEV_INQUIRY)) {
 		return -EALREADY;
-	}
-
-	err = bt_hci_cmd_send_sync(BT_HCI_OP_INQUIRY_CANCEL, NULL, NULL);
-	if (err) {
-		return err;
 	}
 
 	for (i = 0; i < discovery_results_count; i++) {
@@ -1135,6 +1142,8 @@ int bt_br_discovery_stop(void)
 			continue;
 		}
 
+		resolving_names = true;
+
 		buf = bt_hci_cmd_alloc(K_FOREVER);
 		if (!buf) {
 			continue;
@@ -1144,6 +1153,25 @@ int bt_br_discovery_stop(void)
 		bt_addr_copy(&cp->bdaddr, &discovery_results[i].addr);
 
 		bt_hci_cmd_send_sync(BT_HCI_OP_REMOTE_NAME_CANCEL, buf, NULL);
+	}
+
+	/* A remote name is only requested once the controller has reported
+	 * Inquiry Complete, and the Host is only told to issue Inquiry Cancel
+	 * before that event (Core Specification 6.3, Vol 4, Part E,
+	 * Section 7.1.2), so skip the cancel while a name is outstanding.
+	 */
+	if (!resolving_names) {
+		err = bt_hci_cmd_send_sync(BT_HCI_OP_INQUIRY_CANCEL, NULL, NULL);
+		/* The inquiry may complete while the cancel is in flight.
+		 * If the event started no name request it has already
+		 * cleared the flag, and a failure with the flag clear is
+		 * that completion, not an error. If it started one the flag
+		 * stays set until the last name request completes, and the
+		 * error is returned: discovery is still resolving names.
+		 */
+		if (err != 0 && atomic_test_bit(bt_dev.flags, BT_DEV_INQUIRY)) {
+			return err;
+		}
 	}
 
 	atomic_clear_bit(bt_dev.flags, BT_DEV_INQUIRY);
@@ -1191,6 +1219,10 @@ static int write_scan_enable(uint8_t scan)
 
 int bt_br_set_connectable(bool enable, bt_br_conn_req_func_t func)
 {
+	if (!atomic_test_bit(bt_dev.flags, BT_DEV_READY)) {
+		return -EAGAIN;
+	}
+
 	if (enable) {
 		if (atomic_test_bit(bt_dev.flags, BT_DEV_PSCAN)) {
 			return -EALREADY;
@@ -1318,6 +1350,19 @@ static void bt_br_limited_discoverable_timeout_handler(struct k_work *work)
 		return;
 	}
 
+	if (!atomic_test_bit(bt_dev.flags, BT_DEV_READY)) {
+		/* bt_disable() is in progress or has completed, so the
+		 * transport may already be closed and no HCI commands can be
+		 * sent here. The controller scan state is handled by the
+		 * disable procedure itself (HCI Reset), or deliberately left
+		 * intact for controllers with the no-reset quirk. If
+		 * disabling fails and the stack resumes operation,
+		 * BT_DEV_READY gets restored with this timer still armed, so
+		 * the limited discoverable deadline keeps being honored.
+		 */
+		return;
+	}
+
 	err = bt_br_set_discoverable(false, false);
 	if (err) {
 		LOG_WRN("Disable discoverable failure (err %d)", err);
@@ -1331,6 +1376,10 @@ static K_WORK_DELAYABLE_DEFINE(bt_br_limited_discoverable_timeout,
 int bt_br_set_discoverable(bool enable, bool limited)
 {
 	int err;
+
+	if (!atomic_test_bit(bt_dev.flags, BT_DEV_READY)) {
+		return -EAGAIN;
+	}
 
 	if (enable) {
 		if (atomic_test_bit(bt_dev.flags, BT_DEV_ISCAN)) {
@@ -1354,8 +1403,8 @@ int bt_br_set_discoverable(bool enable, bool limited)
 		err = write_scan_enable(BT_BREDR_SCAN_INQUIRY | BT_BREDR_SCAN_PAGE);
 		if (!err && (limited == true)) {
 			atomic_set_bit(bt_dev.flags, BT_DEV_LIMITED_DISCOVERABLE_MODE);
-			k_work_reschedule(&bt_br_limited_discoverable_timeout,
-					  K_SECONDS(CONFIG_BT_LIMITED_DISCOVERABLE_DURATION));
+			bt_work_reschedule(&bt_br_limited_discoverable_timeout,
+					   K_SECONDS(CONFIG_BT_LIMITED_DISCOVERABLE_DURATION));
 		}
 		return err;
 	}
@@ -1668,6 +1717,10 @@ int bt_br_write_eir(const struct bt_data *eir, size_t eir_count, bool fec_requir
 	struct bt_hci_cp_write_ext_inquiry_response *cp;
 	struct net_buf *buf;
 	size_t offset = 0;
+
+	if (!atomic_test_bit(bt_dev.flags, BT_DEV_READY)) {
+		return -EAGAIN;
+	}
 
 	buf = bt_hci_cmd_alloc(K_FOREVER);
 	if (buf == NULL) {

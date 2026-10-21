@@ -1373,27 +1373,14 @@ static uint8_t inactive_state_command_handler(const struct mpl_cmd *command)
 	case MEDIA_PROXY_OP_FAST_FORWARD:
 	case MEDIA_PROXY_OP_STOP:
 	case MEDIA_PROXY_OP_MOVE_RELATIVE:
+	case MEDIA_PROXY_OP_PREV_TRACK:
+	case MEDIA_PROXY_OP_NEXT_TRACK:
 	case MEDIA_PROXY_OP_PREV_SEGMENT:
 	case MEDIA_PROXY_OP_NEXT_SEGMENT:
 	case MEDIA_PROXY_OP_FIRST_SEGMENT:
 	case MEDIA_PROXY_OP_LAST_SEGMENT:
 	case MEDIA_PROXY_OP_GOTO_SEGMENT:
 		result_code = MEDIA_PROXY_CMD_PLAYER_INACTIVE;
-		break;
-	case MEDIA_PROXY_OP_PREV_TRACK:
-		do_prev_track(&media_player);
-		mpl_set_state(MEDIA_PROXY_STATE_PAUSED);
-		break;
-	case MEDIA_PROXY_OP_NEXT_TRACK:
-		/* TODO:
-		 * The case where the next track has been set explicitly breaks somewhat
-		 * with the "next" order hardcoded into the group and track structure
-		 */
-		do_next_track(&media_player);
-
-		/* For next track, the position is kept if the track */
-		/* does not change */
-		mpl_set_state(MEDIA_PROXY_STATE_PAUSED);
 		break;
 	case MEDIA_PROXY_OP_FIRST_TRACK:
 		do_first_track(&media_player, false);
@@ -1960,6 +1947,21 @@ static const char *get_player_name(void)
 	return media_player.name;
 }
 
+static void set_player_name(const char *name)
+{
+	size_t len = strlen(name);
+
+	if (len >= sizeof(media_player.name)) {
+		LOG_DBG("Media Player Name is too long: %zu", len);
+		return;
+	}
+
+	if (strcmp(media_player.name, name) != 0) {
+		(void)memcpy(media_player.name, name, len + 1U);
+		media_proxy_pl_name_cb(media_player.name);
+	}
+}
+
 #ifdef CONFIG_BT_MPL_OBJECTS
 static uint64_t get_icon_id(void)
 {
@@ -2027,7 +2029,7 @@ static void set_track_position(int32_t position)
 		 * not be notified when the Media State is set to “Playing” and playback happens
 		 * at a constant speed.
 		 */
-		if (media_player.state != MEDIA_PROXY_STATE_PLAYING) {
+		if (media_player.state != MEDIA_PROXY_STATE_PLAYING || new_pos == 0) {
 			media_proxy_pl_track_position_cb(new_pos);
 		}
 	}
@@ -2094,11 +2096,63 @@ static int8_t get_playback_speed(void)
 	return media_player.playback_speed_param;
 }
 
+static int8_t get_supported_playback_speed(int8_t speed)
+{
+	if (speed > media_player.playback_speed_param) {
+		/* MCS spec section 3.8.1 states:
+		 * If the value written is not supported and is greater than the existing Playback
+		 * Speed characteristic, then the server should set the Playback Speed
+		 * characteristic to the next higher supported playback speed
+		 */
+		if (speed > MEDIA_PROXY_PLAYBACK_SPEED_UNITY) {
+			return MEDIA_PROXY_PLAYBACK_SPEED_DOUBLE;
+		} else if (speed > MEDIA_PROXY_PLAYBACK_SPEED_HALF) {
+			return MEDIA_PROXY_PLAYBACK_SPEED_UNITY;
+		} else if (speed > MEDIA_PROXY_PLAYBACK_SPEED_QUARTER) {
+			return MEDIA_PROXY_PLAYBACK_SPEED_HALF;
+		} else {
+			return MEDIA_PROXY_PLAYBACK_SPEED_QUARTER;
+		}
+	} else if (speed < media_player.playback_speed_param) {
+		/* MCS spec section 3.8.1 states:
+		 * If the value written is not supported and is less than the existing Playback
+		 * Speed characteristic, then the server should set the Playback Speed
+		 * characteristic to the next lower supported playback speed
+		 */
+		if (speed < MEDIA_PROXY_PLAYBACK_SPEED_HALF) {
+			return MEDIA_PROXY_PLAYBACK_SPEED_QUARTER;
+		} else if (speed < MEDIA_PROXY_PLAYBACK_SPEED_UNITY) {
+			return MEDIA_PROXY_PLAYBACK_SPEED_HALF;
+		} else if (speed < MEDIA_PROXY_PLAYBACK_SPEED_DOUBLE) {
+			return MEDIA_PROXY_PLAYBACK_SPEED_UNITY;
+		} else {
+			return MEDIA_PROXY_PLAYBACK_SPEED_DOUBLE;
+		}
+	} else {
+		return speed;
+	}
+}
+
 static void set_playback_speed(int8_t speed)
 {
 	/* Set new speed parameter and notify, if different from current */
 	if (speed != media_player.playback_speed_param) {
-		media_player.playback_speed_param = speed;
+		/* This MPL only supports MEDIA_PROXY_PLAYBACK_SPEED_QUARTER,
+		 * MEDIA_PROXY_PLAYBACK_SPEED_HALF, MEDIA_PROXY_PLAYBACK_SPEED_UNITY and
+		 * MEDIA_PROXY_PLAYBACK_SPEED_DOUBLE.
+		 * For unsupported values the MCS specification states:
+		 *
+		 * MCS spec section 3.8.1 states:
+		 * If the server does not support the value written, the server shall set
+		 * the Playback Speed characteristic to a supported value.
+		 */
+		int8_t supported_playback_speed = get_supported_playback_speed(speed);
+
+		if (speed != supported_playback_speed) {
+			LOG_DBG("Changed speed from %d to %d", speed, supported_playback_speed);
+		}
+
+		media_player.playback_speed_param = supported_playback_speed;
 		media_proxy_pl_playback_speed_cb(media_player.playback_speed_param);
 	}
 }
@@ -2343,18 +2397,49 @@ static uint8_t get_content_ctrl_id(void)
 	return media_player.content_ctrl_id;
 }
 
-static void pos_work_cb(struct k_work *work)
+/** Calculates the new relative position depending on the state and seeking/playing speed factor
+ *
+ * @return New relative position in centiseconds (may be negative)
+ */
+static int32_t get_pos_diff_cs(void)
 {
-	const int32_t pos_diff_cs = TRACK_POS_WORK_DELAY_MS / 10; /* position is in centiseconds*/
-
-	ARG_UNUSED(work);
+	int32_t pos_diff_ms = TRACK_POS_WORK_DELAY_MS;
 
 	if (media_player.state == MEDIA_PROXY_STATE_SEEKING) {
 		/* When seeking, apply the seeking speed factor */
-		set_relative_track_position(pos_diff_cs * media_player.seeking_speed_factor);
+		pos_diff_ms *= media_player.seeking_speed_factor;
 	} else if (media_player.state == MEDIA_PROXY_STATE_PLAYING) {
-		set_relative_track_position(pos_diff_cs);
+		/* When playing, apply the playing speed */
+		switch (media_player.playback_speed_param) {
+		case MEDIA_PROXY_PLAYBACK_SPEED_QUARTER:
+			pos_diff_ms /= 4;
+			break;
+		case MEDIA_PROXY_PLAYBACK_SPEED_HALF:
+			pos_diff_ms /= 2;
+			break;
+		case MEDIA_PROXY_PLAYBACK_SPEED_UNITY:
+			/* no-op */
+			break;
+		case MEDIA_PROXY_PLAYBACK_SPEED_DOUBLE:
+			pos_diff_ms *= 2;
+			break;
+		default:
+			LOG_WRN("Unexpected playback_speed_param: %d",
+				media_player.playback_speed_param);
+			break;
+		}
+	} else {
+		LOG_ERR("Unexpected media_player.state: %u", media_player.state);
 	}
+
+	return pos_diff_ms / 10; /* position is in centiseconds*/
+}
+
+static void pos_work_cb(struct k_work *work)
+{
+	ARG_UNUSED(work);
+
+	set_relative_track_position(get_pos_diff_cs());
 
 	if (media_player.track_pos == media_player.group->track->duration) {
 		/* Go to next track */
@@ -2383,14 +2468,12 @@ int media_proxy_pl_init(void)
 	media_player.content_ctrl_id = (uint8_t)ret;
 
 	/* Set up the media control service */
-	/* TODO: Fix initialization - who initializes what
-	 * https://github.com/zephyrproject-rtos/zephyr/issues/42965
-	 * Temporarily only initializing if service is present
-	 */
 #ifdef CONFIG_BT_MCS
 #ifdef CONFIG_BT_MPL_OBJECTS
 	/* The test here is arguably needed as the objects cannot be accessed before bt_mcs_init is
 	 * called, but the set is to avoid the objects being accessed before properly initialized
+	 * MCS has to be registered before we add the objects, as we need the OTS that is registered
+	 * and included by MCS.
 	 */
 	if (atomic_test_and_set_bit(obj.flags, MPL_OBJ_FLAG_BUSY)) {
 		LOG_ERR("Object busy");
@@ -2410,8 +2493,7 @@ int media_proxy_pl_init(void)
 		LOG_ERR("Could not init MCS: %d", ret);
 		return ret;
 	}
-#endif  /* CONFIG_BT_MPL_OBJECTS */
-	/* TODO: If anything below fails we should unregister MCS */
+#endif /* CONFIG_BT_MPL_OBJECTS */
 #else
 	LOG_WRN("MCS not configured");
 #endif /* CONFIG_BT_MCS */
@@ -2424,35 +2506,24 @@ int media_proxy_pl_init(void)
 
 	/* Icon Object */
 	ret = add_icon_object();
-	if (ret < 0) {
-		LOG_ERR("Unable to add icon object, error %d", ret);
-		atomic_clear_bit(obj.flags, MPL_OBJ_FLAG_BUSY);
-		return ret;
-	}
+	__ASSERT(ret == 0, "Unable to add icon object, error %d", ret);
 
 	/* Add all tracks and groups to OTS */
 	ret = add_group_and_track_objects(&media_player);
-	if (ret < 0) {
-		LOG_ERR("Error adding tracks and groups to OTS, error %d", ret);
-		atomic_clear_bit(obj.flags, MPL_OBJ_FLAG_BUSY);
-		return ret;
-	}
+	__ASSERT(ret == 0, "Error adding tracks and groups to OTS, error %d", ret);
 
 	/* Initial setup of Track Segments Object */
 	/* TODO: Later, this should be done when the tracks are added */
 	/* but for no only one of the tracks has segments .*/
 	ret = add_current_track_segments_object(&media_player);
-	if (ret < 0) {
-		LOG_ERR("Error adding Track Segments Object to OTS, error %d", ret);
-		atomic_clear_bit(obj.flags, MPL_OBJ_FLAG_BUSY);
-		return ret;
-	}
+	__ASSERT(ret == 0, "Error adding Track Segments Object to OTS, error %d", ret);
 
 	atomic_clear_bit(obj.flags, MPL_OBJ_FLAG_BUSY);
 #endif /* CONFIG_BT_MPL_OBJECTS */
 
 	/* Set up the calls structure */
 	media_player.calls.get_player_name              = get_player_name;
+	media_player.calls.set_player_name              = set_player_name;
 #ifdef CONFIG_BT_MPL_OBJECTS
 	media_player.calls.get_icon_id                  = get_icon_id;
 #endif /* CONFIG_BT_MPL_OBJECTS */
@@ -2487,10 +2558,7 @@ int media_proxy_pl_init(void)
 	media_player.calls.get_content_ctrl_id          = get_content_ctrl_id;
 
 	ret = media_proxy_pl_register(&media_player.calls);
-	if (ret < 0) {
-		LOG_ERR("Unable to register player");
-		return ret;
-	}
+	__ASSERT(ret == 0, "Unable to register player");
 
 	k_work_init_delayable(&media_player.pos_work, pos_work_cb);
 

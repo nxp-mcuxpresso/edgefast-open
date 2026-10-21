@@ -59,6 +59,10 @@ config BT_OTS_DIR_LIST_OBJ_NAME
 	help
 	  Macro value is in quotes
 
+config BT_FTP_SERVICE_NAME
+	help
+	  Macro value is in quotes
+
 config BT_DIS_MODEL_NUMBER_STR
 	help
 	  Macro value is in quotes

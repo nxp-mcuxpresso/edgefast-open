@@ -421,6 +421,19 @@ module = BT_MAP
 module-str = Bluetooth Message Access Profile (MAP)
 source "middleware/edgefast_open/source/porting/Kconfig.template.log_config_inherit"
 
+module = BT_HID_HOST
+module-str = Bluetooth Human Interface Device Host (HID Host)
+source "middleware/edgefast_open/source/porting/Kconfig.template.log_config_inherit"
+
+
+module = BT_FTP
+module-str = Bluetooth File Transfer Profile (FTP)
+source "middleware/edgefast_open/source/porting/Kconfig.template.log_config_inherit"
+
+module = BT_OPP
+module-str = Bluetooth Object Push Profile (OPP)
+source "middleware/edgefast_open/source/porting/Kconfig.template.log_config_inherit"
+
 endmenu # Bluetooth Classic
 endif # BT_CLASSIC
 

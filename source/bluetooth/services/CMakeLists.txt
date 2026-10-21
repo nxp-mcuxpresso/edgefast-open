@@ -28,7 +28,6 @@ zephyr_sources_ifdef(CONFIG_BT_PXR pxr.c)
 
 zephyr_sources_ifdef(CONFIG_BT_TIP tip.c)
 
-
 if(CONFIG_BT_BAS)
   add_subdirectory(bas)
 endif()

@@ -8,22 +8,22 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 6
 
-  [mcux_add_iar_configuration] (Line 3468)
+  [mcux_add_iar_configuration] (Line 3632)
     CC "--diag_suppress=Pa211"
 
-  [mcux_add_include] (Line 3472)
+  [mcux_add_include] (Line 3636)
     INCLUDES ./lib/asrc_sw/
 
-  [mcux_add_source] (Line 3476)
+  [mcux_add_source] (Line 3640)
     SOURCES ./lib/asrc_sw/downSmplAllRates.dat
 
-  [mcux_add_source] (Line 3479)
+  [mcux_add_source] (Line 3643)
     SOURCES ./lib/asrc_sw/upSmpl_32_32_rev.dat
 
-  [mcux_add_source] (Line 3482)
+  [mcux_add_source] (Line 3646)
     SOURCES ./lib/asrc_sw/srCvtFrm.c
 
-  [mcux_add_source] (Line 3485)
+  [mcux_add_source] (Line 3649)
     SOURCES ./lib/asrc_sw/*.h
 
 
@@ -33,10 +33,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1249)
+  [mcux_add_source] (Line 1327)
     SOURCES ./source/bluetooth/audio/audio.c
 
-  [mcux_add_source] (Line 1252)
+  [mcux_add_source] (Line 1330)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -46,7 +46,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 1271)
+  [mcux_add_source] (Line 1349)
     SOURCES ./source/bluetooth/audio/aics.c
 
 
@@ -56,10 +56,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1276)
+  [mcux_add_source] (Line 1354)
     SOURCES ./source/bluetooth/audio/aics_client.c
 
-  [mcux_add_source] (Line 1279)
+  [mcux_add_source] (Line 1357)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -69,10 +69,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1405)
+  [mcux_add_source] (Line 1483)
     SOURCES ./source/bluetooth/audio/ascs.c
 
-  [mcux_add_source] (Line 1408)
+  [mcux_add_source] (Line 1486)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -82,10 +82,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1435)
+  [mcux_add_source] (Line 1513)
     SOURCES ./source/bluetooth/audio/bap_base.c
 
-  [mcux_add_source] (Line 1438)
+  [mcux_add_source] (Line 1516)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -95,10 +95,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1483)
+  [mcux_add_source] (Line 1561)
     SOURCES ./source/bluetooth/audio/bap_broadcast_assistant.c
 
-  [mcux_add_source] (Line 1486)
+  [mcux_add_source] (Line 1564)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -108,10 +108,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1467)
+  [mcux_add_source] (Line 1545)
     SOURCES ./source/bluetooth/audio/bap_broadcast_sink.c
 
-  [mcux_add_source] (Line 1470)
+  [mcux_add_source] (Line 1548)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -121,10 +121,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1459)
+  [mcux_add_source] (Line 1537)
     SOURCES ./source/bluetooth/audio/bap_broadcast_source.c
 
-  [mcux_add_source] (Line 1462)
+  [mcux_add_source] (Line 1540)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -134,10 +134,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1475)
+  [mcux_add_source] (Line 1553)
     SOURCES ./source/bluetooth/audio/bap_scan_delegator.c
 
-  [mcux_add_source] (Line 1478)
+  [mcux_add_source] (Line 1556)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -147,16 +147,16 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 4
 
-  [mcux_add_source] (Line 1421)
+  [mcux_add_source] (Line 1499)
     SOURCES ./source/bluetooth/audio/bap_stream.c
 
-  [mcux_add_source] (Line 1424)
+  [mcux_add_source] (Line 1502)
     SOURCES ./source/bluetooth/audio/*.h
 
-  [mcux_add_source] (Line 1427)
+  [mcux_add_source] (Line 1505)
     SOURCES ./source/bluetooth/audio/codec.c
 
-  [mcux_add_source] (Line 1430)
+  [mcux_add_source] (Line 1508)
     SOURCES ./source/bluetooth/audio/bap_iso.c
 
 
@@ -166,10 +166,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1451)
+  [mcux_add_source] (Line 1529)
     SOURCES ./source/bluetooth/audio/bap_unicast_client.c
 
-  [mcux_add_source] (Line 1454)
+  [mcux_add_source] (Line 1532)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -179,10 +179,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1443)
+  [mcux_add_source] (Line 1521)
     SOURCES ./source/bluetooth/audio/bap_unicast_server.c
 
-  [mcux_add_source] (Line 1446)
+  [mcux_add_source] (Line 1524)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -192,10 +192,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1523)
+  [mcux_add_source] (Line 1601)
     SOURCES ./source/bluetooth/audio/cap_stream.c
 
-  [mcux_add_source] (Line 1526)
+  [mcux_add_source] (Line 1604)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -205,10 +205,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1531)
+  [mcux_add_source] (Line 1609)
     SOURCES ./source/bluetooth/audio/cap_acceptor.c
 
-  [mcux_add_source] (Line 1534)
+  [mcux_add_source] (Line 1612)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -218,10 +218,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1547)
+  [mcux_add_source] (Line 1625)
     SOURCES ./source/bluetooth/audio/cap_commander.c
 
-  [mcux_add_source] (Line 1550)
+  [mcux_add_source] (Line 1628)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -231,10 +231,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1555)
+  [mcux_add_source] (Line 1633)
     SOURCES ./source/bluetooth/audio/cap_handover.c
 
-  [mcux_add_source] (Line 1558)
+  [mcux_add_source] (Line 1636)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -244,10 +244,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1539)
+  [mcux_add_source] (Line 1617)
     SOURCES ./source/bluetooth/audio/cap_initiator.c
 
-  [mcux_add_source] (Line 1542)
+  [mcux_add_source] (Line 1620)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -257,7 +257,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 1563)
+  [mcux_add_source] (Line 1641)
     SOURCES ./source/bluetooth/audio/cap_common.c
 
 
@@ -267,10 +267,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1491)
+  [mcux_add_source] (Line 1569)
     SOURCES ./source/bluetooth/audio/ccp_call_control_client.c
 
-  [mcux_add_source] (Line 1494)
+  [mcux_add_source] (Line 1572)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -280,10 +280,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1499)
+  [mcux_add_source] (Line 1577)
     SOURCES ./source/bluetooth/audio/ccp_call_control_server.c
 
-  [mcux_add_source] (Line 1502)
+  [mcux_add_source] (Line 1580)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -293,10 +293,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1318)
+  [mcux_add_source] (Line 1396)
     SOURCES ./source/bluetooth/audio/ccid.c
 
-  [mcux_add_source] (Line 1321)
+  [mcux_add_source] (Line 1399)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -306,10 +306,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1337)
+  [mcux_add_source] (Line 1415)
     SOURCES ./source/bluetooth/audio/csip_set_coordinator.c
 
-  [mcux_add_source] (Line 1340)
+  [mcux_add_source] (Line 1418)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -319,7 +319,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 1345)
+  [mcux_add_source] (Line 1423)
     SOURCES ./source/bluetooth/audio/csip_crypto.c
 
 
@@ -329,10 +329,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1329)
+  [mcux_add_source] (Line 1407)
     SOURCES ./source/bluetooth/audio/csip_set_member.c
 
-  [mcux_add_source] (Line 1332)
+  [mcux_add_source] (Line 1410)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -342,13 +342,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 1576)
+  [mcux_add_source] (Line 1654)
     SOURCES ./source/bluetooth/audio/gmap_client.c
 
-  [mcux_add_source] (Line 1579)
+  [mcux_add_source] (Line 1657)
     SOURCES ./source/bluetooth/audio/*.h
 
-  [mcux_add_source] (Line 1582)
+  [mcux_add_source] (Line 1660)
     SOURCES ./source/bluetooth/audio/gmap_server.c
 
 
@@ -358,10 +358,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1507)
+  [mcux_add_source] (Line 1585)
     SOURCES ./source/bluetooth/audio/has.c
 
-  [mcux_add_source] (Line 1510)
+  [mcux_add_source] (Line 1588)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -371,10 +371,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1515)
+  [mcux_add_source] (Line 1593)
     SOURCES ./source/bluetooth/audio/has_client.c
 
-  [mcux_add_source] (Line 1518)
+  [mcux_add_source] (Line 1596)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -384,10 +384,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1369)
+  [mcux_add_source] (Line 1447)
     SOURCES ./source/bluetooth/audio/mcc.c
 
-  [mcux_add_source] (Line 1372)
+  [mcux_add_source] (Line 1450)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -397,10 +397,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1378)
+  [mcux_add_source] (Line 1456)
     SOURCES ./source/bluetooth/audio/mcs.c
 
-  [mcux_add_source] (Line 1381)
+  [mcux_add_source] (Line 1459)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -410,10 +410,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1307)
+  [mcux_add_source] (Line 1385)
     SOURCES ./source/bluetooth/audio/micp_mic_ctlr.c
 
-  [mcux_add_source] (Line 1310)
+  [mcux_add_source] (Line 1388)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -423,7 +423,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 1302)
+  [mcux_add_source] (Line 1380)
     SOURCES ./source/bluetooth/audio/micp_mic_dev.c
 
 
@@ -433,10 +433,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1387)
+  [mcux_add_source] (Line 1465)
     SOURCES ./source/bluetooth/audio/mpl.c
 
-  [mcux_add_source] (Line 1390)
+  [mcux_add_source] (Line 1468)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -446,10 +446,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1413)
+  [mcux_add_source] (Line 1491)
     SOURCES ./source/bluetooth/audio/pacs.c
 
-  [mcux_add_source] (Line 1416)
+  [mcux_add_source] (Line 1494)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -459,10 +459,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1587)
+  [mcux_add_source] (Line 1665)
     SOURCES ./source/bluetooth/audio/pbp.c
 
-  [mcux_add_source] (Line 1590)
+  [mcux_add_source] (Line 1668)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -472,10 +472,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1805)
+  [mcux_add_source] (Line 1883)
     SOURCES ./source/bluetooth/audio/shell/bap_broadcast_assistant.c
 
-  [mcux_add_source] (Line 1808)
+  [mcux_add_source] (Line 1886)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -485,10 +485,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1797)
+  [mcux_add_source] (Line 1875)
     SOURCES ./source/bluetooth/audio/shell/bap_scan_delegator.c
 
-  [mcux_add_source] (Line 1800)
+  [mcux_add_source] (Line 1878)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -498,10 +498,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1781)
+  [mcux_add_source] (Line 1859)
     SOURCES ./source/bluetooth/audio/shell/bap.c
 
-  [mcux_add_source] (Line 1784)
+  [mcux_add_source] (Line 1862)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -511,10 +511,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1723)
+  [mcux_add_source] (Line 1801)
     SOURCES ./source/bluetooth/audio/shell/cap_acceptor.c
 
-  [mcux_add_source] (Line 1726)
+  [mcux_add_source] (Line 1804)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -524,10 +524,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1739)
+  [mcux_add_source] (Line 1817)
     SOURCES ./source/bluetooth/audio/shell/cap_commander.c
 
-  [mcux_add_source] (Line 1742)
+  [mcux_add_source] (Line 1820)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -537,10 +537,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1747)
+  [mcux_add_source] (Line 1825)
     SOURCES ./source/bluetooth/audio/shell/cap_handover.c
 
-  [mcux_add_source] (Line 1750)
+  [mcux_add_source] (Line 1828)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -550,10 +550,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1731)
+  [mcux_add_source] (Line 1809)
     SOURCES ./source/bluetooth/audio/shell/cap_initiator.c
 
-  [mcux_add_source] (Line 1734)
+  [mcux_add_source] (Line 1812)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -563,10 +563,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1619)
+  [mcux_add_source] (Line 1697)
     SOURCES ./source/bluetooth/audio/shell/ccp_call_control_client.c
 
-  [mcux_add_source] (Line 1622)
+  [mcux_add_source] (Line 1700)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -576,10 +576,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1611)
+  [mcux_add_source] (Line 1689)
     SOURCES ./source/bluetooth/audio/shell/ccp_call_control_server.c
 
-  [mcux_add_source] (Line 1614)
+  [mcux_add_source] (Line 1692)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -589,10 +589,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1667)
+  [mcux_add_source] (Line 1745)
     SOURCES ./source/bluetooth/audio/shell/csip_set_coordinator.c
 
-  [mcux_add_source] (Line 1670)
+  [mcux_add_source] (Line 1748)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -602,10 +602,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1659)
+  [mcux_add_source] (Line 1737)
     SOURCES ./source/bluetooth/audio/shell/csip_set_member.c
 
-  [mcux_add_source] (Line 1662)
+  [mcux_add_source] (Line 1740)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -615,10 +615,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1771)
+  [mcux_add_source] (Line 1849)
     SOURCES ./source/bluetooth/audio/shell/gmap.c
 
-  [mcux_add_source] (Line 1774)
+  [mcux_add_source] (Line 1852)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -628,10 +628,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1755)
+  [mcux_add_source] (Line 1833)
     SOURCES ./source/bluetooth/audio/shell/has_client.c
 
-  [mcux_add_source] (Line 1758)
+  [mcux_add_source] (Line 1836)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -641,10 +641,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1715)
+  [mcux_add_source] (Line 1793)
     SOURCES ./source/bluetooth/audio/shell/has.c
 
-  [mcux_add_source] (Line 1718)
+  [mcux_add_source] (Line 1796)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -654,10 +654,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1699)
+  [mcux_add_source] (Line 1777)
     SOURCES ./source/bluetooth/audio/shell/mcc.c
 
-  [mcux_add_source] (Line 1702)
+  [mcux_add_source] (Line 1780)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -667,10 +667,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1707)
+  [mcux_add_source] (Line 1785)
     SOURCES ./source/bluetooth/audio/shell/media_controller.c
 
-  [mcux_add_source] (Line 1710)
+  [mcux_add_source] (Line 1788)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -680,10 +680,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1651)
+  [mcux_add_source] (Line 1729)
     SOURCES ./source/bluetooth/audio/shell/micp_mic_ctlr.c
 
-  [mcux_add_source] (Line 1654)
+  [mcux_add_source] (Line 1732)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -693,10 +693,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1643)
+  [mcux_add_source] (Line 1721)
     SOURCES ./source/bluetooth/audio/shell/micp_mic_dev.c
 
-  [mcux_add_source] (Line 1646)
+  [mcux_add_source] (Line 1724)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -706,10 +706,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1691)
+  [mcux_add_source] (Line 1769)
     SOURCES ./source/bluetooth/audio/shell/mpl.c
 
-  [mcux_add_source] (Line 1694)
+  [mcux_add_source] (Line 1772)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -719,10 +719,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1813)
+  [mcux_add_source] (Line 1891)
     SOURCES ./source/bluetooth/audio/shell/pbp.c
 
-  [mcux_add_source] (Line 1816)
+  [mcux_add_source] (Line 1894)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -732,10 +732,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1675)
+  [mcux_add_source] (Line 1753)
     SOURCES ./source/bluetooth/audio/shell/tbs.c
 
-  [mcux_add_source] (Line 1678)
+  [mcux_add_source] (Line 1756)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -745,10 +745,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1683)
+  [mcux_add_source] (Line 1761)
     SOURCES ./source/bluetooth/audio/shell/tbs_client.c
 
-  [mcux_add_source] (Line 1686)
+  [mcux_add_source] (Line 1764)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -758,10 +758,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1763)
+  [mcux_add_source] (Line 1841)
     SOURCES ./source/bluetooth/audio/shell/tmap.c
 
-  [mcux_add_source] (Line 1766)
+  [mcux_add_source] (Line 1844)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -771,10 +771,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1635)
+  [mcux_add_source] (Line 1713)
     SOURCES ./source/bluetooth/audio/shell/vcp_vol_ctlr.c
 
-  [mcux_add_source] (Line 1638)
+  [mcux_add_source] (Line 1716)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -784,10 +784,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1627)
+  [mcux_add_source] (Line 1705)
     SOURCES ./source/bluetooth/audio/shell/vcp_vol_rend.c
 
-  [mcux_add_source] (Line 1630)
+  [mcux_add_source] (Line 1708)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -797,10 +797,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1789)
+  [mcux_add_source] (Line 1867)
     SOURCES ./source/bluetooth/audio/shell/bap_usb.c
 
-  [mcux_add_source] (Line 1792)
+  [mcux_add_source] (Line 1870)
     SOURCES ./source/bluetooth/audio/shell/*.h
 
 
@@ -810,10 +810,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1351)
+  [mcux_add_source] (Line 1429)
     SOURCES ./source/bluetooth/audio/tbs.c
 
-  [mcux_add_source] (Line 1354)
+  [mcux_add_source] (Line 1432)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -823,10 +823,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1360)
+  [mcux_add_source] (Line 1438)
     SOURCES ./source/bluetooth/audio/tbs_client.c
 
-  [mcux_add_source] (Line 1363)
+  [mcux_add_source] (Line 1441)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -836,10 +836,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1568)
+  [mcux_add_source] (Line 1646)
     SOURCES ./source/bluetooth/audio/tmap.c
 
-  [mcux_add_source] (Line 1571)
+  [mcux_add_source] (Line 1649)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -849,10 +849,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1293)
+  [mcux_add_source] (Line 1371)
     SOURCES ./source/bluetooth/audio/vcp_vol_ctlr.c
 
-  [mcux_add_source] (Line 1296)
+  [mcux_add_source] (Line 1374)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -862,10 +862,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1285)
+  [mcux_add_source] (Line 1363)
     SOURCES ./source/bluetooth/audio/vcp_vol_rend.c
 
-  [mcux_add_source] (Line 1288)
+  [mcux_add_source] (Line 1366)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -875,7 +875,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 1257)
+  [mcux_add_source] (Line 1335)
     SOURCES ./source/bluetooth/audio/vocs.c
 
 
@@ -885,10 +885,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1262)
+  [mcux_add_source] (Line 1340)
     SOURCES ./source/bluetooth/audio/vocs_client.c
 
-  [mcux_add_source] (Line 1265)
+  [mcux_add_source] (Line 1343)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -898,10 +898,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1396)
+  [mcux_add_source] (Line 1474)
     SOURCES ./source/bluetooth/audio/media_proxy.c
 
-  [mcux_add_source] (Line 1399)
+  [mcux_add_source] (Line 1477)
     SOURCES ./source/bluetooth/audio/*.h
 
 
@@ -911,10 +911,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 900)
+  [mcux_add_source] (Line 979)
     SOURCES ./source/bluetooth/services/ans.c
 
-  [mcux_add_source] (Line 903)
+  [mcux_add_source] (Line 982)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -924,10 +924,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1042)
+  [mcux_add_source] (Line 1120)
     SOURCES ./source/bluetooth/services/bas/bas.c
 
-  [mcux_add_source] (Line 1045)
+  [mcux_add_source] (Line 1123)
     SOURCES ./source/bluetooth/services/bas/*.h
 
 
@@ -937,10 +937,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1058)
+  [mcux_add_source] (Line 1136)
     SOURCES ./source/bluetooth/services/bas/bas_bcs.c
 
-  [mcux_add_source] (Line 1061)
+  [mcux_add_source] (Line 1139)
     SOURCES ./source/bluetooth/services/bas/*.h
 
 
@@ -950,10 +950,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1050)
+  [mcux_add_source] (Line 1128)
     SOURCES ./source/bluetooth/services/bas/bas_bls.c
 
-  [mcux_add_source] (Line 1053)
+  [mcux_add_source] (Line 1131)
     SOURCES ./source/bluetooth/services/bas/*.h
 
 
@@ -963,10 +963,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 927)
+  [mcux_add_source] (Line 1006)
     SOURCES ./source/bluetooth/services/cts.c
 
-  [mcux_add_source] (Line 930)
+  [mcux_add_source] (Line 1009)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -976,10 +976,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 909)
+  [mcux_add_source] (Line 988)
     SOURCES ./source/bluetooth/services/dis.c
 
-  [mcux_add_source] (Line 912)
+  [mcux_add_source] (Line 991)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -989,10 +989,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 936)
+  [mcux_add_source] (Line 1015)
     SOURCES ./source/bluetooth/services/ets.c
 
-  [mcux_add_source] (Line 939)
+  [mcux_add_source] (Line 1018)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1002,10 +1002,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 972)
+  [mcux_add_source] (Line 1051)
     SOURCES ./source/bluetooth/services/fmp.c
 
-  [mcux_add_source] (Line 975)
+  [mcux_add_source] (Line 1054)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1015,10 +1015,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 918)
+  [mcux_add_source] (Line 997)
     SOURCES ./source/bluetooth/services/gap_svc.c
 
-  [mcux_add_source] (Line 921)
+  [mcux_add_source] (Line 1000)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1028,10 +1028,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 981)
+  [mcux_add_source] (Line 1060)
     SOURCES ./source/bluetooth/services/hps.c
 
-  [mcux_add_source] (Line 984)
+  [mcux_add_source] (Line 1063)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1041,10 +1041,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 945)
+  [mcux_add_source] (Line 1024)
     SOURCES ./source/bluetooth/services/hrs.c
 
-  [mcux_add_source] (Line 948)
+  [mcux_add_source] (Line 1027)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1054,10 +1054,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 990)
+  [mcux_add_source] (Line 1069)
     SOURCES ./source/bluetooth/services/hts.c
 
-  [mcux_add_source] (Line 993)
+  [mcux_add_source] (Line 1072)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1067,10 +1067,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1137)
+  [mcux_add_source] (Line 1215)
     SOURCES ./source/bluetooth/services/ias/ias.c
 
-  [mcux_add_source] (Line 1140)
+  [mcux_add_source] (Line 1218)
     SOURCES ./source/bluetooth/services/ias/*.h
 
 
@@ -1080,10 +1080,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1146)
+  [mcux_add_source] (Line 1224)
     SOURCES ./source/bluetooth/services/ias/ias_client.c
 
-  [mcux_add_source] (Line 1149)
+  [mcux_add_source] (Line 1227)
     SOURCES ./source/bluetooth/services/ias/*.h
 
 
@@ -1093,10 +1093,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1168)
+  [mcux_add_source] (Line 1246)
     SOURCES ./source/bluetooth/services/ias/shell/ias.c
 
-  [mcux_add_source] (Line 1171)
+  [mcux_add_source] (Line 1249)
     SOURCES ./source/bluetooth/services/ias/shell/*.h
 
 
@@ -1106,10 +1106,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1176)
+  [mcux_add_source] (Line 1254)
     SOURCES ./source/bluetooth/services/ias/shell/ias_client.c
 
-  [mcux_add_source] (Line 1179)
+  [mcux_add_source] (Line 1257)
     SOURCES ./source/bluetooth/services/ias/shell/*.h
 
 
@@ -1119,10 +1119,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 999)
+  [mcux_add_source] (Line 1078)
     SOURCES ./source/bluetooth/services/ipsp.c
 
-  [mcux_add_source] (Line 1002)
+  [mcux_add_source] (Line 1081)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1132,22 +1132,22 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 6
 
-  [mcux_add_source] (Line 1080)
+  [mcux_add_source] (Line 1158)
     SOURCES ./source/bluetooth/services/ots/ots.c
 
-  [mcux_add_source] (Line 1083)
+  [mcux_add_source] (Line 1161)
     SOURCES ./source/bluetooth/services/ots/*.h
 
-  [mcux_add_source] (Line 1086)
+  [mcux_add_source] (Line 1164)
     SOURCES ./source/bluetooth/services/ots/ots_l2cap.c
 
-  [mcux_add_source] (Line 1089)
+  [mcux_add_source] (Line 1167)
     SOURCES ./source/bluetooth/services/ots/ots_obj_manager.c
 
-  [mcux_add_source] (Line 1092)
+  [mcux_add_source] (Line 1170)
     SOURCES ./source/bluetooth/services/ots/ots_oacp.c
 
-  [mcux_add_source] (Line 1095)
+  [mcux_add_source] (Line 1173)
     SOURCES ./source/bluetooth/services/ots/ots_olcp.c
 
 
@@ -1157,13 +1157,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 1110)
+  [mcux_add_source] (Line 1188)
     SOURCES ./source/bluetooth/services/ots/ots_client.c
 
-  [mcux_add_source] (Line 1113)
+  [mcux_add_source] (Line 1191)
     SOURCES ./source/bluetooth/services/ots/*.h
 
-  [mcux_add_source] (Line 1116)
+  [mcux_add_source] (Line 1194)
     SOURCES ./source/bluetooth/services/ots/ots_l2cap.c
 
 
@@ -1173,10 +1173,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1101)
+  [mcux_add_source] (Line 1179)
     SOURCES ./source/bluetooth/services/ots/ots_dir_list.c
 
-  [mcux_add_source] (Line 1104)
+  [mcux_add_source] (Line 1182)
     SOURCES ./source/bluetooth/services/ots/*.h
 
 
@@ -1186,10 +1186,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1008)
+  [mcux_add_source] (Line 1087)
     SOURCES ./source/bluetooth/services/pxr.c
 
-  [mcux_add_source] (Line 1011)
+  [mcux_add_source] (Line 1090)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1199,10 +1199,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1017)
+  [mcux_add_source] (Line 1096)
     SOURCES ./source/bluetooth/services/tip.c
 
-  [mcux_add_source] (Line 1020)
+  [mcux_add_source] (Line 1099)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1212,10 +1212,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 954)
+  [mcux_add_source] (Line 1033)
     SOURCES ./source/bluetooth/services/tps.c
 
-  [mcux_add_source] (Line 957)
+  [mcux_add_source] (Line 1036)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1225,10 +1225,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 963)
+  [mcux_add_source] (Line 1042)
     SOURCES ./source/bluetooth/services/wus.c
 
-  [mcux_add_source] (Line 966)
+  [mcux_add_source] (Line 1045)
     SOURCES ./source/bluetooth/services/*.h
 
 
@@ -1238,16 +1238,16 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 4
 
-  [mcux_add_include] (Line 1201)
+  [mcux_add_include] (Line 1279)
     INCLUDES ./source/bluetooth/services/nus
 
-  [mcux_add_source] (Line 1204)
+  [mcux_add_source] (Line 1282)
     SOURCES ./source/bluetooth/services/nus/nus.c
 
-  [mcux_add_source] (Line 1207)
+  [mcux_add_source] (Line 1285)
     SOURCES ./source/bluetooth/services/nus/*.h
 
-  [mcux_add_source] (Line 1210)
+  [mcux_add_source] (Line 1288)
     SOURCES ./source/bluetooth/services/nus/nus_inst.c
 
 
@@ -1257,10 +1257,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1215)
+  [mcux_add_source] (Line 1293)
     SOURCES ./source/bluetooth/services/nus/bt_nus_auto_start_bt.c
 
-  [mcux_add_source] (Line 1218)
+  [mcux_add_source] (Line 1296)
     SOURCES ./source/bluetooth/services/nus/*.h
 
 
@@ -1270,10 +1270,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1837)
+  [mcux_add_source] (Line 1915)
     SOURCES ./source/bluetooth/crypto/bt_crypto.c
 
-  [mcux_add_source] (Line 1840)
+  [mcux_add_source] (Line 1918)
     SOURCES ./source/bluetooth/crypto/*.h
 
 
@@ -1283,7 +1283,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 1845)
+  [mcux_add_source] (Line 1923)
     SOURCES ./source/bluetooth/crypto/bt_crypto_psa.c
 
 
@@ -1293,7 +1293,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 1849)
+  [mcux_add_source] (Line 1927)
     SOURCES ./source/bluetooth/crypto/bt_crypto_mbedtls.c
 
 
@@ -1303,10 +1303,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 1878)
+  [mcux_add_source] (Line 1956)
     SOURCES ./source/bluetooth/lib/ead.c
 
-  [mcux_add_source] (Line 1881)
+  [mcux_add_source] (Line 1959)
     SOURCES ./source/bluetooth/lib/*.h
 
 
@@ -1316,7 +1316,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_include] (Line 2402)
+  [mcux_add_include] (Line 2501)
     INCLUDES ./source/bluetooth/hci
 
 
@@ -1326,28 +1326,28 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 8
 
-  [mcux_add_source] (Line 642)
+  [mcux_add_source] (Line 666)
     SOURCES ./source/bluetooth/host/classic/br.c
 
-  [mcux_add_source] (Line 645)
+  [mcux_add_source] (Line 669)
     SOURCES ./source/bluetooth/host/classic/*.h
 
-  [mcux_add_source] (Line 648)
+  [mcux_add_source] (Line 672)
     SOURCES ./source/bluetooth/host/classic/conn_br.c
 
-  [mcux_add_source] (Line 651)
+  [mcux_add_source] (Line 675)
     SOURCES ./source/bluetooth/host/classic/keys_br.c
 
-  [mcux_add_source] (Line 654)
+  [mcux_add_source] (Line 678)
     SOURCES ./source/bluetooth/host/classic/l2cap_br.c
 
-  [mcux_add_source] (Line 657)
+  [mcux_add_source] (Line 681)
     SOURCES ./source/bluetooth/host/classic/sdp.c
 
-  [mcux_add_source] (Line 660)
+  [mcux_add_source] (Line 684)
     SOURCES ./source/bluetooth/host/classic/ssp.c
 
-  [mcux_add_source] (Line 663)
+  [mcux_add_source] (Line 687)
     SOURCES ./source/bluetooth/host/classic/sco.c
 
 
@@ -1357,13 +1357,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 582)
+  [mcux_add_source] (Line 590)
     SOURCES ./source/bluetooth/host/classic/a2dp.c
 
-  [mcux_add_source] (Line 585)
+  [mcux_add_source] (Line 593)
     SOURCES ./source/bluetooth/host/classic/*.h
 
-  [mcux_add_source] (Line 588)
+  [mcux_add_source] (Line 596)
     SOURCES ./source/bluetooth/host/classic/a2dp_codec_sbc.c
 
 
@@ -1373,10 +1373,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 609)
+  [mcux_add_source] (Line 617)
     SOURCES ./source/bluetooth/host/classic/avctp.c
 
-  [mcux_add_source] (Line 612)
+  [mcux_add_source] (Line 620)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1386,10 +1386,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 593)
+  [mcux_add_source] (Line 601)
     SOURCES ./source/bluetooth/host/classic/avdtp.c
 
-  [mcux_add_source] (Line 596)
+  [mcux_add_source] (Line 604)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1399,10 +1399,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 601)
+  [mcux_add_source] (Line 609)
     SOURCES ./source/bluetooth/host/classic/avrcp.c
 
-  [mcux_add_source] (Line 604)
+  [mcux_add_source] (Line 612)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1412,10 +1412,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 711)
+  [mcux_add_source] (Line 753)
     SOURCES ./source/bluetooth/host/classic/avrcp_cover_art.c
 
-  [mcux_add_source] (Line 714)
+  [mcux_add_source] (Line 756)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1425,10 +1425,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 625)
+  [mcux_add_source] (Line 633)
     SOURCES ./source/bluetooth/host/classic/bip.c
 
-  [mcux_add_source] (Line 628)
+  [mcux_add_source] (Line 636)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1438,10 +1438,23 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 702)
+  [mcux_add_source] (Line 726)
     SOURCES ./source/bluetooth/host/classic/did.c
 
-  [mcux_add_source] (Line 705)
+  [mcux_add_source] (Line 729)
+    SOURCES ./source/bluetooth/host/classic/*.h
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_ftp)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 649)
+    SOURCES ./source/bluetooth/host/classic/ftp.c
+
+  [mcux_add_source] (Line 652)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1451,13 +1464,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 690)
+  [mcux_add_source] (Line 714)
     SOURCES ./source/bluetooth/host/classic/obex.c
 
-  [mcux_add_source] (Line 693)
+  [mcux_add_source] (Line 717)
     SOURCES ./source/bluetooth/host/classic/*.h
 
-  [mcux_add_source] (Line 696)
+  [mcux_add_source] (Line 720)
     SOURCES ./source/bluetooth/host/classic/goep.c
 
 
@@ -1467,10 +1480,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 681)
+  [mcux_add_source] (Line 705)
     SOURCES ./source/bluetooth/host/classic/hfp_ag.c
 
-  [mcux_add_source] (Line 684)
+  [mcux_add_source] (Line 708)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1480,14 +1493,40 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 669)
+  [mcux_add_source] (Line 693)
     SOURCES ./source/bluetooth/host/classic/hfp_hf.c
 
-  [mcux_add_source] (Line 672)
+  [mcux_add_source] (Line 696)
     SOURCES ./source/bluetooth/host/classic/*.h
 
-  [mcux_add_source] (Line 675)
+  [mcux_add_source] (Line 699)
     SOURCES ./source/bluetooth/host/classic/at.c
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 735)
+    SOURCES ./source/bluetooth/host/classic/hid_device.c
+
+  [mcux_add_source] (Line 738)
+    SOURCES ./source/bluetooth/host/classic/*.h
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 744)
+    SOURCES ./source/bluetooth/host/classic/hid_host.c
+
+  [mcux_add_source] (Line 747)
+    SOURCES ./source/bluetooth/host/classic/*.h
 
 
 ================================================================================
@@ -1496,10 +1535,23 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 633)
+  [mcux_add_source] (Line 641)
     SOURCES ./source/bluetooth/host/classic/map.c
 
-  [mcux_add_source] (Line 636)
+  [mcux_add_source] (Line 644)
+    SOURCES ./source/bluetooth/host/classic/*.h
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_opp)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 657)
+    SOURCES ./source/bluetooth/host/classic/opp.c
+
+  [mcux_add_source] (Line 660)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1509,10 +1561,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 720)
+  [mcux_add_source] (Line 762)
     SOURCES ./source/bluetooth/host/classic/pbap.c
 
-  [mcux_add_source] (Line 723)
+  [mcux_add_source] (Line 765)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1522,10 +1574,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 617)
+  [mcux_add_source] (Line 625)
     SOURCES ./source/bluetooth/host/classic/rfcomm.c
 
-  [mcux_add_source] (Line 620)
+  [mcux_add_source] (Line 628)
     SOURCES ./source/bluetooth/host/classic/*.h
 
 
@@ -1535,10 +1587,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 748)
+  [mcux_add_source] (Line 790)
     SOURCES ./source/bluetooth/host/classic/shell/bredr.c
 
-  [mcux_add_source] (Line 751)
+  [mcux_add_source] (Line 793)
     SOURCES ./source/bluetooth/host/classic/shell/*.h
 
 
@@ -1548,10 +1600,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 763)
+  [mcux_add_source] (Line 810)
     SOURCES ./source/bluetooth/host/classic/shell/a2dp.c
 
-  [mcux_add_source] (Line 766)
+  [mcux_add_source] (Line 813)
     SOURCES ./source/bluetooth/host/classic/shell/*.h
 
 
@@ -1561,10 +1613,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 771)
+  [mcux_add_source] (Line 818)
     SOURCES ./source/bluetooth/host/classic/shell/avrcp.c
 
-  [mcux_add_source] (Line 774)
+  [mcux_add_source] (Line 821)
     SOURCES ./source/bluetooth/host/classic/shell/*.h
 
 
@@ -1574,7 +1626,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 801)
+  [mcux_add_source] (Line 864)
     SOURCES ./source/bluetooth/host/classic/shell/avrcp_cover_art.c
 
 
@@ -1584,10 +1636,23 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 793)
+  [mcux_add_source] (Line 840)
     SOURCES ./source/bluetooth/host/classic/shell/bip.c
 
-  [mcux_add_source] (Line 796)
+  [mcux_add_source] (Line 843)
+    SOURCES ./source/bluetooth/host/classic/shell/*.h
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_ftp)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 886)
+    SOURCES ./source/bluetooth/host/classic/shell/ftp.c
+
+  [mcux_add_source] (Line 889)
     SOURCES ./source/bluetooth/host/classic/shell/*.h
 
 
@@ -1597,10 +1662,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 785)
+  [mcux_add_source] (Line 832)
     SOURCES ./source/bluetooth/host/classic/shell/goep.c
 
-  [mcux_add_source] (Line 788)
+  [mcux_add_source] (Line 835)
     SOURCES ./source/bluetooth/host/classic/shell/*.h
 
 
@@ -1610,8 +1675,34 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 779)
+  [mcux_add_source] (Line 826)
     SOURCES ./source/bluetooth/host/classic/shell/hfp.c
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 848)
+    SOURCES ./source/bluetooth/host/classic/shell/hid_device.c
+
+  [mcux_add_source] (Line 851)
+    SOURCES ./source/bluetooth/host/classic/shell/*.h
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 856)
+    SOURCES ./source/bluetooth/host/classic/shell/hid_host.c
+
+  [mcux_add_source] (Line 859)
+    SOURCES ./source/bluetooth/host/classic/shell/*.h
 
 
 ================================================================================
@@ -1620,10 +1711,23 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 815)
+  [mcux_add_source] (Line 878)
     SOURCES ./source/bluetooth/host/classic/shell/map.c
 
-  [mcux_add_source] (Line 818)
+  [mcux_add_source] (Line 881)
+    SOURCES ./source/bluetooth/host/classic/shell/*.h
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_opp)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 894)
+    SOURCES ./source/bluetooth/host/classic/shell/opp.c
+
+  [mcux_add_source] (Line 897)
     SOURCES ./source/bluetooth/host/classic/shell/*.h
 
 
@@ -1633,10 +1737,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 807)
+  [mcux_add_source] (Line 870)
     SOURCES ./source/bluetooth/host/classic/shell/pbap.c
 
-  [mcux_add_source] (Line 810)
+  [mcux_add_source] (Line 873)
     SOURCES ./source/bluetooth/host/classic/shell/*.h
 
 
@@ -1644,13 +1748,16 @@ Total commands: 2
 Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_rfcomm)
 ================================================================================
 
-Total commands: 2
+Total commands: 3
 
-  [mcux_add_source] (Line 755)
-    SOURCES ./source/bluetooth/host/classic/shell/spp.c
+  [mcux_add_source] (Line 797)
+    SOURCES ./source/bluetooth/host/classic/shell/rfcomm.c
 
-  [mcux_add_source] (Line 758)
+  [mcux_add_source] (Line 800)
     SOURCES ./source/bluetooth/host/classic/shell/*.h
+
+  [mcux_add_source] (Line 805)
+    SOURCES ./source/bluetooth/host/classic/shell/spp.c
 
 
 ================================================================================
@@ -1659,13 +1766,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 2446)
+  [mcux_add_source] (Line 2545)
     SOURCES ./source/bluetooth/hci/h4.c
 
-  [mcux_add_source] (Line 2449)
+  [mcux_add_source] (Line 2548)
     SOURCES ./source/bluetooth/hci/*.h
 
-  [mcux_add_configuration] (Line 2472)
+  [mcux_add_configuration] (Line 2571)
     CC "-DDEBUG_CONSOLE_TRANSFER_NON_BLOCKING -DSERIAL_PORT_TYPE_UART=1"
     CX "-DDEBUG_CONSOLE_TRANSFER_NON_BLOCKING -DSERIAL_PORT_TYPE_UART=1"
 
@@ -1676,10 +1783,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 2479)
+  [mcux_add_source] (Line 2578)
     SOURCES ./source/bluetooth/hci/hci_nxp_sco.c
 
-  [mcux_add_source] (Line 2482)
+  [mcux_add_source] (Line 2581)
     SOURCES ./source/bluetooth/hci/*.h
 
 
@@ -1689,10 +1796,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 2454)
+  [mcux_add_source] (Line 2553)
     SOURCES ./source/bluetooth/hci/hci_nxp_setup.c
 
-  [mcux_add_source] (Line 2457)
+  [mcux_add_source] (Line 2556)
     SOURCES ./source/bluetooth/hci/*.h
 
 
@@ -1702,28 +1809,28 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 8
 
-  [mcux_add_source] (Line 392)
+  [mcux_add_source] (Line 406)
     SOURCES ./source/bluetooth/host/uuid.c
 
-  [mcux_add_source] (Line 395)
+  [mcux_add_source] (Line 409)
     SOURCES ./source/bluetooth/host/*.h
 
-  [mcux_add_source] (Line 398)
+  [mcux_add_source] (Line 412)
     SOURCES ./source/bluetooth/host/addr.c
 
-  [mcux_add_source] (Line 401)
+  [mcux_add_source] (Line 415)
     SOURCES ./source/bluetooth/host/buf.c
 
-  [mcux_add_source] (Line 404)
+  [mcux_add_source] (Line 418)
     SOURCES ./source/bluetooth/host/data.c
 
-  [mcux_add_source] (Line 407)
+  [mcux_add_source] (Line 421)
     SOURCES ./source/bluetooth/host/hci_core.c
 
-  [mcux_add_source] (Line 410)
+  [mcux_add_source] (Line 424)
     SOURCES ./source/bluetooth/host/hci_common.c
 
-  [mcux_add_source] (Line 413)
+  [mcux_add_source] (Line 427)
     SOURCES ./source/bluetooth/host/id.c
 
 
@@ -1733,10 +1840,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 417)
+  [mcux_add_source] (Line 431)
     SOURCES ./source/bluetooth/host/adv.c
 
-  [mcux_add_source] (Line 420)
+  [mcux_add_source] (Line 434)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1746,10 +1853,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 501)
+  [mcux_add_source] (Line 515)
     SOURCES ./source/bluetooth/host/cs.c
 
-  [mcux_add_source] (Line 504)
+  [mcux_add_source] (Line 518)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1759,16 +1866,16 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 4
 
-  [mcux_add_source] (Line 452)
+  [mcux_add_source] (Line 466)
     SOURCES ./source/bluetooth/host/conn.c
 
-  [mcux_add_source] (Line 455)
+  [mcux_add_source] (Line 469)
     SOURCES ./source/bluetooth/host/l2cap.c
 
-  [mcux_add_source] (Line 458)
+  [mcux_add_source] (Line 472)
     SOURCES ./source/bluetooth/host/att.c
 
-  [mcux_add_source] (Line 461)
+  [mcux_add_source] (Line 475)
     SOURCES ./source/bluetooth/host/gatt.c
 
 
@@ -1778,10 +1885,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 466)
+  [mcux_add_source] (Line 480)
     SOURCES ./source/bluetooth/host/gatt_gap_svc_validate.c
 
-  [mcux_add_source] (Line 469)
+  [mcux_add_source] (Line 483)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1791,10 +1898,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 475)
+  [mcux_add_source] (Line 489)
     SOURCES ./source/bluetooth/host/smp.c
 
-  [mcux_add_source] (Line 478)
+  [mcux_add_source] (Line 492)
     SOURCES ./source/bluetooth/host/keys.c
 
 
@@ -1804,7 +1911,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 482)
+  [mcux_add_source] (Line 496)
     SOURCES ./source/bluetooth/host/smp_null.c
 
 
@@ -1814,7 +1921,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 510)
+  [mcux_add_source] (Line 524)
     SOURCES ./source/bluetooth/host/direction.c
 
 
@@ -1824,10 +1931,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 443)
+  [mcux_add_source] (Line 457)
     SOURCES ./source/bluetooth/host/ecc.c
 
-  [mcux_add_source] (Line 446)
+  [mcux_add_source] (Line 460)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1837,10 +1944,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 434)
+  [mcux_add_source] (Line 448)
     SOURCES ./source/bluetooth/host/crypto_psa.c
 
-  [mcux_add_source] (Line 437)
+  [mcux_add_source] (Line 451)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1850,13 +1957,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 489)
+  [mcux_add_source] (Line 503)
     SOURCES ./source/bluetooth/host/iso.c
 
-  [mcux_add_source] (Line 492)
+  [mcux_add_source] (Line 506)
     SOURCES ./source/bluetooth/host/*.h
 
-  [mcux_add_source] (Line 495)
+  [mcux_add_source] (Line 509)
     SOURCES ./source/bluetooth/host/conn.c
 
 
@@ -1866,10 +1973,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 425)
+  [mcux_add_source] (Line 439)
     SOURCES ./source/bluetooth/host/scan.c
 
-  [mcux_add_source] (Line 428)
+  [mcux_add_source] (Line 442)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1879,13 +1986,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 356)
+  [mcux_add_source] (Line 370)
     SOURCES ./source/bluetooth/host/hci_raw.c
 
-  [mcux_add_source] (Line 359)
+  [mcux_add_source] (Line 373)
     SOURCES ./source/bluetooth/host/*.h
 
-  [mcux_add_source] (Line 362)
+  [mcux_add_source] (Line 376)
     SOURCES ./source/bluetooth/host/hci_common.c
 
 
@@ -1895,10 +2002,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 383)
+  [mcux_add_source] (Line 397)
     SOURCES ./source/bluetooth/host/aes_ccm.c
 
-  [mcux_add_source] (Line 386)
+  [mcux_add_source] (Line 400)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1908,10 +2015,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 367)
+  [mcux_add_source] (Line 381)
     SOURCES ./source/bluetooth/host/monitor.c
 
-  [mcux_add_source] (Line 370)
+  [mcux_add_source] (Line 384)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1921,10 +2028,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 2462)
+  [mcux_add_source] (Line 2561)
     SOURCES ./source/bluetooth/hci/hci_nxp.c
 
-  [mcux_add_source] (Line 2465)
+  [mcux_add_source] (Line 2564)
     SOURCES ./source/bluetooth/hci/*.h
 
 
@@ -1934,10 +2041,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 375)
+  [mcux_add_source] (Line 389)
     SOURCES ./source/bluetooth/host/settings.c
 
-  [mcux_add_source] (Line 378)
+  [mcux_add_source] (Line 392)
     SOURCES ./source/bluetooth/host/*.h
 
 
@@ -1947,10 +2054,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 838)
+  [mcux_add_source] (Line 917)
     SOURCES ./source/bluetooth/host/shell/bt.c
 
-  [mcux_add_source] (Line 841)
+  [mcux_add_source] (Line 920)
     SOURCES ./source/bluetooth/host/shell/*.h
 
 
@@ -1960,10 +2067,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 869)
+  [mcux_add_source] (Line 948)
     SOURCES ./source/bluetooth/host/shell/cs.c
 
-  [mcux_add_source] (Line 872)
+  [mcux_add_source] (Line 951)
     SOURCES ./source/bluetooth/host/shell/*.h
 
 
@@ -1973,10 +2080,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 845)
+  [mcux_add_source] (Line 924)
     SOURCES ./source/bluetooth/host/shell/gatt.c
 
-  [mcux_add_source] (Line 848)
+  [mcux_add_source] (Line 927)
     SOURCES ./source/bluetooth/host/shell/*.h
 
 
@@ -1986,10 +2093,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 861)
+  [mcux_add_source] (Line 940)
     SOURCES ./source/bluetooth/host/shell/iso.c
 
-  [mcux_add_source] (Line 864)
+  [mcux_add_source] (Line 943)
     SOURCES ./source/bluetooth/host/shell/*.h
 
 
@@ -1999,10 +2106,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 853)
+  [mcux_add_source] (Line 932)
     SOURCES ./source/bluetooth/host/shell/l2cap.c
 
-  [mcux_add_source] (Line 856)
+  [mcux_add_source] (Line 935)
     SOURCES ./source/bluetooth/host/shell/*.h
 
 
@@ -2012,13 +2119,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_include] (Line 2516)
+  [mcux_add_include] (Line 2615)
     INCLUDES ./source/bluetooth/hci/configs/lwip
 
-  [mcux_add_source] (Line 2520)
+  [mcux_add_source] (Line 2619)
     SOURCES ./source/bluetooth/hci/configs/lwip/*.c
 
-  [mcux_add_source] (Line 2523)
+  [mcux_add_source] (Line 2622)
     SOURCES ./source/bluetooth/hci/configs/lwip/*.h
 
 
@@ -2028,14 +2135,27 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_include] (Line 2543)
+  [mcux_add_include] (Line 2642)
     INCLUDES ./source/bluetooth/hci/configs/wifi
 
-  [mcux_add_source] (Line 2547)
+  [mcux_add_source] (Line 2646)
     SOURCES ./source/bluetooth/hci/configs/wifi/*.c
 
-  [mcux_add_source] (Line 2550)
+  [mcux_add_source] (Line 2649)
     SOURCES ./source/bluetooth/hci/configs/wifi/*.h
+
+
+================================================================================
+Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci_set_public_addr)
+================================================================================
+
+Total commands: 2
+
+  [mcux_add_source] (Line 317)
+    SOURCES ./source/bluetooth/common/hci_public_addr.c
+
+  [mcux_add_source] (Line 320)
+    SOURCES ./source/bluetooth/common/*.h
 
 
 ================================================================================
@@ -2044,11 +2164,11 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_configuration] (Line 1938)
+  [mcux_add_configuration] (Line 2017)
     CC "-DLOG_MAX_BUFF_LOG_COUNT=255 -DLOG_MAX_ARGUMENT_COUNT=8"
     CX "-DLOG_MAX_BUFF_LOG_COUNT=255 -DLOG_MAX_ARGUMENT_COUNT=8"
 
-  [mcux_add_configuration] (Line 1942)
+  [mcux_add_configuration] (Line 2021)
     CC "-DLOG_ENABLE_OVERWRITE=1"
     CX "-DLOG_ENABLE_OVERWRITE=1"
 
@@ -2059,7 +2179,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_configuration] (Line 1947)
+  [mcux_add_configuration] (Line 2026)
     CC "-DLOG_ENABLE_ASYNC_MODE=1"
     CX "-DLOG_ENABLE_ASYNC_MODE=1"
 
@@ -2070,10 +2190,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 319)
+  [mcux_add_source] (Line 333)
     SOURCES ./source/bluetooth/common/long_wq.c
 
-  [mcux_add_source] (Line 322)
+  [mcux_add_source] (Line 336)
     SOURCES ./source/bluetooth/common/*.h
 
 
@@ -2083,10 +2203,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 327)
+  [mcux_add_source] (Line 341)
     SOURCES ./source/bluetooth/common/bt_shell_private.c
 
-  [mcux_add_source] (Line 330)
+  [mcux_add_source] (Line 344)
     SOURCES ./source/bluetooth/common/*.h
 
 
@@ -2096,10 +2216,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 2175)
+  [mcux_add_source] (Line 2274)
     SOURCES ./source/porting/reboot/reboot_wdog.c
 
-  [mcux_add_source] (Line 2178)
+  [mcux_add_source] (Line 2277)
     SOURCES ./source/porting/reboot/*.h
 
 
@@ -2109,10 +2229,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 311)
+  [mcux_add_source] (Line 325)
     SOURCES ./source/bluetooth/common/rpa.c
 
-  [mcux_add_source] (Line 314)
+  [mcux_add_source] (Line 328)
     SOURCES ./source/bluetooth/common/*.h
 
 
@@ -2122,13 +2242,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_include] (Line 2334)
+  [mcux_add_include] (Line 2433)
     INCLUDES ./source/porting/low_power/controller
 
-  [mcux_add_source] (Line 2338)
+  [mcux_add_source] (Line 2437)
     SOURCES ./source/porting/low_power/controller/*.c
 
-  [mcux_add_source] (Line 2341)
+  [mcux_add_source] (Line 2440)
     SOURCES ./source/porting/low_power/controller/*.h
 
 
@@ -2138,13 +2258,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 3090)
+  [mcux_add_source] (Line 3254)
     SOURCES ./lib/crc/crc16_sw.c
 
-  [mcux_add_source] (Line 3093)
+  [mcux_add_source] (Line 3257)
     SOURCES ./lib/crc/*.h
 
-  [mcux_add_source] (Line 3096)
+  [mcux_add_source] (Line 3260)
     SOURCES ./lib/crc/crc8_sw.c
 
 
@@ -2154,15 +2274,15 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_armgcc_configuration] (Line 2026)
+  [mcux_add_armgcc_configuration] (Line 2105)
     CC "-mno-unaligned-access"
     CX "-mno-unaligned-access"
 
-  [mcux_add_mdk_configuration] (Line 2031)
+  [mcux_add_mdk_configuration] (Line 2110)
     CC "-mno-unaligned-access"
     CX "-mno-unaligned-access"
 
-  [mcux_add_iar_configuration] (Line 2036)
+  [mcux_add_iar_configuration] (Line 2115)
     CC "--no_unaligned_access"
 
 
@@ -2172,47 +2292,47 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 12
 
-  [mcux_add_iar_configuration] (Line 1956)
+  [mcux_add_iar_configuration] (Line 2035)
     CC "--diag_suppress=Pa093,Pa092"
 
-  [mcux_add_iar_configuration] (Line 1962)
+  [mcux_add_iar_configuration] (Line 2041)
     CC "--diag_suppress=Pa039"
 
-  [mcux_add_iar_configuration] (Line 1966)
+  [mcux_add_iar_configuration] (Line 2045)
     CC "--diag_suppress=Pa134"
 
-  [mcux_add_iar_configuration] (Line 1971)
+  [mcux_add_iar_configuration] (Line 2050)
     CC "--diag_suppress=Pe1901"
 
-  [mcux_add_armgcc_configuration] (Line 1975)
+  [mcux_add_armgcc_configuration] (Line 2054)
     CC "-Wno-format-zero-length -Wno-pointer-sign -Wno-unused-but-set-variable -Wno-format"
     CX "-Wno-format-zero-length -Wno-unused-but-set-variable -Wno-format"
 
-  [mcux_add_armgcc_configuration] (Line 1983)
+  [mcux_add_armgcc_configuration] (Line 2062)
     CC "-Wno-unused-variable -Wno-unused-function"
     CX "-Wno-unused-variable -Wno-unused-function"
 
-  [mcux_add_armgcc_configuration] (Line 1989)
+  [mcux_add_armgcc_configuration] (Line 2068)
     CC "-Wno-char-subscripts"
     CX "-Wno-char-subscripts"
 
-  [mcux_add_mdk_configuration] (Line 1994)
+  [mcux_add_mdk_configuration] (Line 2073)
     CC "-Wno-format-zero-length -Wno-pointer-sign -Wno-unused-but-set-variable -Wno-format"
     CX "-Wno-format-zero-length -Wno-unused-but-set-variable -Wno-format"
 
-  [mcux_add_mdk_configuration] (Line 1999)
+  [mcux_add_mdk_configuration] (Line 2078)
     CC "-Wno-unused-variable -Wno-unused-function"
     CX "-Wno-unused-variable -Wno-unused-function"
 
-  [mcux_add_mdk_configuration] (Line 2004)
+  [mcux_add_mdk_configuration] (Line 2083)
     CC "-Wno-char-subscripts"
     CX "-Wno-char-subscripts"
 
-  [mcux_add_mdk_configuration] (Line 2010)
+  [mcux_add_mdk_configuration] (Line 2089)
     CC "-Wno-typedef-redefinition"
     CX "-Wno-typedef-redefinition"
 
-  [mcux_add_mdk_configuration] (Line 2018)
+  [mcux_add_mdk_configuration] (Line 2097)
     CC "-Wno-tautological-constant-out-of-range-compare"
     CX "-Wno-tautological-constant-out-of-range-compare"
 
@@ -2223,16 +2343,16 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 4
 
-  [mcux_add_source] (Line 3123)
+  [mcux_add_source] (Line 3287)
     SOURCES ./lib/utils/getopt/getopt.c
 
-  [mcux_add_source] (Line 3126)
+  [mcux_add_source] (Line 3290)
     SOURCES ./lib/utils/getopt/*.h
 
-  [mcux_add_source] (Line 3129)
+  [mcux_add_source] (Line 3293)
     SOURCES ./lib/utils/getopt/getopt_common.c
 
-  [mcux_add_source] (Line 3132)
+  [mcux_add_source] (Line 3296)
     SOURCES ./lib/utils/getopt/getopt_common.h
 
 
@@ -2242,10 +2362,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 3137)
+  [mcux_add_source] (Line 3301)
     SOURCES ./lib/utils/getopt/getopt_long.c
 
-  [mcux_add_source] (Line 3140)
+  [mcux_add_source] (Line 3304)
     SOURCES ./lib/utils/getopt/*.h
 
 
@@ -2255,10 +2375,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_include] (Line 2362)
+  [mcux_add_include] (Line 2461)
     INCLUDES ./source/porting/low_power/host
 
-  [mcux_add_source] (Line 2381)
+  [mcux_add_source] (Line 2480)
     SOURCES ./source/porting/low_power/host/*.h
 
 
@@ -2268,10 +2388,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 2367)
+  [mcux_add_source] (Line 2466)
     SOURCES ./source/porting/low_power/host/host_low_power.c
 
-  [mcux_add_source] (Line 2370)
+  [mcux_add_source] (Line 2469)
     SOURCES ./source/porting/low_power/host/*.h
 
 
@@ -2281,7 +2401,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_source] (Line 2376)
+  [mcux_add_source] (Line 2475)
     SOURCES ./source/porting/low_power/host/host_low_power.c
 
 
@@ -2291,55 +2411,55 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 17
 
-  [mcux_add_iar_configuration] (Line 3504)
+  [mcux_add_iar_configuration] (Line 3668)
     CC "--diag_suppress=Pa211"
 
-  [mcux_add_include] (Line 3508)
+  [mcux_add_include] (Line 3672)
     INCLUDES ./lib/liblc3/include
 
-  [mcux_add_include] (Line 3511)
+  [mcux_add_include] (Line 3675)
     INCLUDES ./lib/liblc3/src
 
-  [mcux_add_source] (Line 3515)
+  [mcux_add_source] (Line 3679)
     SOURCES ./lib/liblc3/src/attdet.c
 
-  [mcux_add_source] (Line 3518)
+  [mcux_add_source] (Line 3682)
     SOURCES ./lib/liblc3/src/*.h
 
-  [mcux_add_source] (Line 3521)
+  [mcux_add_source] (Line 3685)
     SOURCES ./lib/liblc3/src/bits.c
 
-  [mcux_add_source] (Line 3524)
+  [mcux_add_source] (Line 3688)
     SOURCES ./lib/liblc3/src/bwdet.c
 
-  [mcux_add_source] (Line 3527)
+  [mcux_add_source] (Line 3691)
     SOURCES ./lib/liblc3/src/energy.c
 
-  [mcux_add_source] (Line 3530)
+  [mcux_add_source] (Line 3694)
     SOURCES ./lib/liblc3/src/lc3.c
 
-  [mcux_add_source] (Line 3533)
+  [mcux_add_source] (Line 3697)
     SOURCES ./lib/liblc3/src/ltpf.c
 
-  [mcux_add_source] (Line 3536)
+  [mcux_add_source] (Line 3700)
     SOURCES ./lib/liblc3/src/mdct.c
 
-  [mcux_add_source] (Line 3539)
+  [mcux_add_source] (Line 3703)
     SOURCES ./lib/liblc3/src/plc.c
 
-  [mcux_add_source] (Line 3542)
+  [mcux_add_source] (Line 3706)
     SOURCES ./lib/liblc3/src/sns.c
 
-  [mcux_add_source] (Line 3545)
+  [mcux_add_source] (Line 3709)
     SOURCES ./lib/liblc3/src/spec.c
 
-  [mcux_add_source] (Line 3548)
+  [mcux_add_source] (Line 3712)
     SOURCES ./lib/liblc3/src/tables.c
 
-  [mcux_add_source] (Line 3551)
+  [mcux_add_source] (Line 3715)
     SOURCES ./lib/liblc3/src/tns.c
 
-  [mcux_add_source] (Line 3554)
+  [mcux_add_source] (Line 3718)
     SOURCES ./lib/liblc3/include/*.h
 
 
@@ -2349,103 +2469,103 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 33
 
-  [mcux_add_source] (Line 1886)
+  [mcux_add_source] (Line 1964)
     SOURCES ./source/bluetooth/lib/sbc.c
 
-  [mcux_add_source] (Line 1889)
+  [mcux_add_source] (Line 1967)
     SOURCES ./source/bluetooth/lib/*.h
 
-  [mcux_add_iar_configuration] (Line 3354)
+  [mcux_add_iar_configuration] (Line 3518)
     CC "--diag_suppress=Pa211"
 
-  [mcux_add_include] (Line 3358)
+  [mcux_add_include] (Line 3522)
     INCLUDES ./lib/libsbc/encoder/include
 
-  [mcux_add_include] (Line 3362)
+  [mcux_add_include] (Line 3526)
     INCLUDES ./lib/libsbc/decoder/include
 
-  [mcux_add_include] (Line 3365)
+  [mcux_add_include] (Line 3529)
     INCLUDES ./lib/libsbc/decoder/srce
 
-  [mcux_add_source] (Line 3369)
+  [mcux_add_source] (Line 3533)
     SOURCES ./lib/libsbc/encoder/include/*.h
 
-  [mcux_add_source] (Line 3373)
+  [mcux_add_source] (Line 3537)
     SOURCES ./lib/libsbc/decoder/include/*.h
 
-  [mcux_add_source] (Line 3377)
+  [mcux_add_source] (Line 3541)
     SOURCES ./lib/libsbc/encoder/srce/sbc_analysis.c
 
-  [mcux_add_source] (Line 3380)
+  [mcux_add_source] (Line 3544)
     SOURCES ./lib/libsbc/encoder/srce/*.h
 
-  [mcux_add_source] (Line 3383)
+  [mcux_add_source] (Line 3547)
     SOURCES ./lib/libsbc/encoder/srce/sbc_dct.c
 
-  [mcux_add_source] (Line 3386)
+  [mcux_add_source] (Line 3550)
     SOURCES ./lib/libsbc/encoder/srce/sbc_dct_coeffs.c
 
-  [mcux_add_source] (Line 3389)
+  [mcux_add_source] (Line 3553)
     SOURCES ./lib/libsbc/encoder/srce/sbc_enc_bit_alloc_mono.c
 
-  [mcux_add_source] (Line 3392)
+  [mcux_add_source] (Line 3556)
     SOURCES ./lib/libsbc/encoder/srce/sbc_enc_bit_alloc_ste.c
 
-  [mcux_add_source] (Line 3395)
+  [mcux_add_source] (Line 3559)
     SOURCES ./lib/libsbc/encoder/srce/sbc_enc_coeffs.c
 
-  [mcux_add_source] (Line 3398)
+  [mcux_add_source] (Line 3562)
     SOURCES ./lib/libsbc/encoder/srce/sbc_encoder.c
 
-  [mcux_add_source] (Line 3401)
+  [mcux_add_source] (Line 3565)
     SOURCES ./lib/libsbc/encoder/srce/sbc_packing.c
 
-  [mcux_add_source] (Line 3405)
+  [mcux_add_source] (Line 3569)
     SOURCES ./lib/libsbc/decoder/srce/alloc.c
 
-  [mcux_add_source] (Line 3408)
+  [mcux_add_source] (Line 3572)
     SOURCES ./lib/libsbc/decoder/srce/*.h
 
-  [mcux_add_source] (Line 3411)
+  [mcux_add_source] (Line 3575)
     SOURCES ./lib/libsbc/decoder/srce/bitalloc.c
 
-  [mcux_add_source] (Line 3414)
+  [mcux_add_source] (Line 3578)
     SOURCES ./lib/libsbc/decoder/srce/bitalloc-sbc.c
 
-  [mcux_add_source] (Line 3417)
+  [mcux_add_source] (Line 3581)
     SOURCES ./lib/libsbc/decoder/srce/bitstream-decode.c
 
-  [mcux_add_source] (Line 3420)
+  [mcux_add_source] (Line 3584)
     SOURCES ./lib/libsbc/decoder/srce/decoder-oina.c
 
-  [mcux_add_source] (Line 3423)
+  [mcux_add_source] (Line 3587)
     SOURCES ./lib/libsbc/decoder/srce/decoder-private.c
 
-  [mcux_add_source] (Line 3426)
+  [mcux_add_source] (Line 3590)
     SOURCES ./lib/libsbc/decoder/srce/decoder-sbc.c
 
-  [mcux_add_source] (Line 3429)
+  [mcux_add_source] (Line 3593)
     SOURCES ./lib/libsbc/decoder/srce/dequant.c
 
-  [mcux_add_source] (Line 3432)
+  [mcux_add_source] (Line 3596)
     SOURCES ./lib/libsbc/decoder/srce/framing.c
 
-  [mcux_add_source] (Line 3435)
+  [mcux_add_source] (Line 3599)
     SOURCES ./lib/libsbc/decoder/srce/framing-sbc.c
 
-  [mcux_add_source] (Line 3438)
+  [mcux_add_source] (Line 3602)
     SOURCES ./lib/libsbc/decoder/srce/oi_codec_version.c
 
-  [mcux_add_source] (Line 3441)
+  [mcux_add_source] (Line 3605)
     SOURCES ./lib/libsbc/decoder/srce/readsamplesjoint.inc
 
-  [mcux_add_source] (Line 3444)
+  [mcux_add_source] (Line 3608)
     SOURCES ./lib/libsbc/decoder/srce/synthesis-8-generated.c
 
-  [mcux_add_source] (Line 3447)
+  [mcux_add_source] (Line 3611)
     SOURCES ./lib/libsbc/decoder/srce/synthesis-dct8.c
 
-  [mcux_add_source] (Line 3450)
+  [mcux_add_source] (Line 3614)
     SOURCES ./lib/libsbc/decoder/srce/synthesis-sbc.c
 
 
@@ -2455,13 +2575,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 3065)
+  [mcux_add_source] (Line 3229)
     SOURCES ./lib/net_buf/buf.c
 
-  [mcux_add_source] (Line 3068)
+  [mcux_add_source] (Line 3232)
     SOURCES ./lib/net_buf/*.h
 
-  [mcux_add_source] (Line 3071)
+  [mcux_add_source] (Line 3235)
     SOURCES ./lib/net_buf/buf_simple.c
 
 
@@ -2471,13 +2591,13 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 3
 
-  [mcux_add_source] (Line 2218)
+  [mcux_add_source] (Line 2317)
     SOURCES ./source/porting/shell/*.*
 
-  [mcux_add_include] (Line 2223)
+  [mcux_add_include] (Line 2322)
     INCLUDES ./source/porting/shell
 
-  [mcux_add_configuration] (Line 2229)
+  [mcux_add_configuration] (Line 2328)
     CC "-DOSA_USED=1"
     CX "-DOSA_USED=1"
 
@@ -2488,11 +2608,11 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_iar_configuration] (Line 2965)
+  [mcux_add_iar_configuration] (Line 3099)
     CC "--diag_suppress=Pe068,Pe1143,Pe111,Pe1675,Pe054,Pe223"
     CX "--diag_suppress=Pe068,Pe1143,Pe111,Pe1675,Pe054,Pe223"
 
-  [mcux_add_iar_configuration] (Line 2974)
+  [mcux_add_iar_configuration] (Line 3108)
     CC "--diag_suppress=Pa217"
     CX "--diag_suppress=Pa217"
 
@@ -2503,7 +2623,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_iar_configuration] (Line 3014)
+  [mcux_add_iar_configuration] (Line 3148)
     CC "--diag_suppress=Pe054,Pe186,Pe546,Pe550,Pe128,Pe188,Pe144,Pe167"
     CX "--diag_suppress=Pe054,Pe186,Pe546,Pe550,Pe128,Pe188,Pe144,Pe167"
 
@@ -2514,7 +2634,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_iar_configuration] (Line 2997)
+  [mcux_add_iar_configuration] (Line 3131)
     CC "--diag_suppress=Pe513,Pe177,Pe144,Pe167,Pe185,Pa084,Pa082,Pe1097"
     CX "--diag_suppress=Pe513,Pe177,Pe144,Pe167,Pe185,Pa084,Pa082,Pe1097"
 
@@ -2525,7 +2645,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 1
 
-  [mcux_add_iar_configuration] (Line 2981)
+  [mcux_add_iar_configuration] (Line 3115)
     CC "--diag_suppress=Pe381"
     CX "--diag_suppress=Pe381"
 
@@ -2536,10 +2656,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 3146)
+  [mcux_add_source] (Line 3310)
     SOURCES ./lib/utils/utf8.c
 
-  [mcux_add_source] (Line 3149)
+  [mcux_add_source] (Line 3313)
     SOURCES ./lib/utils/*.h
 
 
@@ -2549,10 +2669,10 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_
 
 Total commands: 2
 
-  [mcux_add_source] (Line 3574)
+  [mcux_add_source] (Line 3738)
     SOURCES ./lib/uuid/uuid.c
 
-  [mcux_add_source] (Line 3577)
+  [mcux_add_source] (Line 3741)
     SOURCES ./lib/uuid/*.h
 
 
@@ -2562,7 +2682,7 @@ Condition: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (NOT(CONFIG_M
 
 Total commands: 1
 
-  [mcux_add_source] (Line 2182)
+  [mcux_add_source] (Line 2281)
     SOURCES ./source/porting/reboot/reboot_nvic.c
 
 
@@ -2570,7 +2690,7 @@ Total commands: 1
 Condition: CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt
 ================================================================================
 
-Total commands: 65
+Total commands: 72
 
   [mcux_add_source] (Line 218)
     SOURCES ././source/bluetooth/host/classic/*.h
@@ -2599,124 +2719,142 @@ Total commands: 65
   [mcux_add_source] (Line 306)
     SOURCES ./source/bluetooth/common/bt_str.c
 
-  [mcux_add_include] (Line 1923)
+  [mcux_add_source] (Line 309)
+    SOURCES ./source/bluetooth/common/hci_pkt.c
+
+  [mcux_add_source] (Line 312)
+    SOURCES ./source/bluetooth/common/hci_lockstep.c
+
+  [mcux_add_include] (Line 2002)
     INCLUDES ./source/porting
 
-  [mcux_add_source] (Line 1927)
+  [mcux_add_source] (Line 2006)
     SOURCES ./source/porting/*.c
 
-  [mcux_add_source] (Line 1930)
+  [mcux_add_source] (Line 2009)
     SOURCES ./source/porting/*.h
 
-  [mcux_add_source] (Line 2055)
+  [mcux_add_source] (Line 2134)
     SOURCES ./source/porting/condvar/*.*
 
-  [mcux_add_source] (Line 2072)
+  [mcux_add_source] (Line 2151)
     SOURCES ./source/porting/fifo/*.*
 
-  [mcux_add_source] (Line 2089)
+  [mcux_add_source] (Line 2168)
     SOURCES ./source/porting/heap/*.*
 
-  [mcux_add_source] (Line 2106)
+  [mcux_add_source] (Line 2185)
     SOURCES ./source/porting/lifo/*.*
 
-  [mcux_add_source] (Line 2123)
+  [mcux_add_source] (Line 2202)
     SOURCES ./source/porting/mutex/*.*
 
-  [mcux_add_source] (Line 2140)
+  [mcux_add_source] (Line 2219)
     SOURCES ./source/porting/poll/*.*
 
-  [mcux_add_source] (Line 2157)
+  [mcux_add_source] (Line 2236)
     SOURCES ./source/porting/queue/*.*
 
-  [mcux_add_source] (Line 2200)
-    SOURCES ./source/porting/sem/*.*
+  [mcux_add_source] (Line 2253)
+    SOURCES ./source/porting/random/random.c
 
-  [mcux_add_source] (Line 2248)
-    SOURCES ./source/porting/settings/*.*
-
-  [mcux_add_source] (Line 2265)
-    SOURCES ./source/porting/slab/*.*
-
-  [mcux_add_source] (Line 2282)
-    SOURCES ./source/porting/thread/*.*
+  [mcux_add_source] (Line 2256)
+    SOURCES ./source/porting/random/*.h
 
   [mcux_add_source] (Line 2299)
+    SOURCES ./source/porting/sem/*.*
+
+  [mcux_add_source] (Line 2347)
+    SOURCES ./source/porting/settings/*.*
+
+  [mcux_add_source] (Line 2364)
+    SOURCES ./source/porting/slab/*.*
+
+  [mcux_add_source] (Line 2381)
+    SOURCES ./source/porting/thread/*.*
+
+  [mcux_add_source] (Line 2398)
     SOURCES ./source/porting/work/*.*
 
-  [mcux_add_include] (Line 2576)
+  [mcux_add_include] (Line 2675)
     INCLUDES ./include
 
-  [mcux_add_source] (Line 2579)
+  [mcux_add_source] (Line 2678)
     SOURCES ./include/*.*
 
-  [mcux_add_source] (Line 2609)
+  [mcux_add_source] (Line 2710)
     SOURCES ./include/zephyr/*.*
 
-  [mcux_add_source] (Line 2627)
+  [mcux_add_source] (Line 2728)
     SOURCES ./include/zephyr/arch/*.*
 
-  [mcux_add_source] (Line 2645)
+  [mcux_add_source] (Line 2746)
     SOURCES ./include/zephyr/arch/common/*.*
 
-  [mcux_add_source] (Line 2670)
+  [mcux_add_source] (Line 2771)
     SOURCES ./include/zephyr/bluetooth/*.*
 
-  [mcux_add_source] (Line 2686)
+  [mcux_add_source] (Line 2787)
     SOURCES ./include/zephyr/bluetooth/services/*.*
 
-  [mcux_add_source] (Line 2702)
+  [mcux_add_source] (Line 2803)
     SOURCES ./include/zephyr/bluetooth/classic/*.*
 
-  [mcux_add_source] (Line 2718)
+  [mcux_add_source] (Line 2819)
     SOURCES ./include/zephyr/bluetooth/audio/*.*
 
-  [mcux_add_source] (Line 2734)
+  [mcux_add_source] (Line 2835)
     SOURCES ./include/zephyr/debug/*.*
 
-  [mcux_add_source] (Line 2750)
+  [mcux_add_source] (Line 2852)
     SOURCES ./include/zephyr/drivers/*.*
 
-  [mcux_add_include] (Line 2766)
+  [mcux_add_source] (Line 2868)
+    SOURCES ./include/zephyr/drivers/bluetooth/*.*
+
+  [mcux_add_include] (Line 2884)
     INCLUDES ./include/zephyr/dt-bindings
 
-  [mcux_add_source] (Line 2782)
+  [mcux_add_source] (Line 2900)
     SOURCES ./include/zephyr/kernel/*.*
 
-  [mcux_add_source] (Line 2798)
+  [mcux_add_source] (Line 2916)
     SOURCES ./include/zephyr/linker/*.*
 
-  [mcux_add_source] (Line 2814)
+  [mcux_add_source] (Line 2932)
     SOURCES ./include/zephyr/logging/*.*
 
-  [mcux_add_source] (Line 2830)
+  [mcux_add_source] (Line 2948)
+    SOURCES ./include/zephyr/random/*.*
+
+  [mcux_add_source] (Line 2964)
     SOURCES ./include/zephyr/settings/*.*
 
-  [mcux_add_source] (Line 2846)
+  [mcux_add_source] (Line 2980)
     SOURCES ./include/zephyr/shell/*.*
 
-  [mcux_add_source] (Line 2862)
+  [mcux_add_source] (Line 2996)
     SOURCES ./include/zephyr/sys/*.*
 
-  [mcux_add_source] (Line 2878)
+  [mcux_add_source] (Line 3012)
     SOURCES ./include/zephyr/syscalls/*.*
 
-  [mcux_add_source] (Line 2896)
+  [mcux_add_source] (Line 3030)
     SOURCES ./include/zephyr/toolchain/*.*
 
-  [mcux_add_configuration] (Line 2907)
+  [mcux_add_configuration] (Line 3041)
     CC "-DCONFIG_ARM=1"
     CX "-DCONFIG_ARM=1"
 
-  [mcux_add_source] (Line 2925)
+  [mcux_add_source] (Line 3059)
     SOURCES ./include/zephyr/toolchain/iar/*.*
     TOOLCHAINS iar
 
-  [mcux_add_iar_configuration] (Line 2930)
+  [mcux_add_iar_configuration] (Line 3064)
     CC "-e --language gnu --do_explicit_init_in_named_sections --macro_positions_in_diagnostics --no_wrap_diagnostics"
     CX "-e --language gnu --do_explicit_init_in_named_sections --macro_positions_in_diagnostics --no_wrap_diagnostics"
 
-  [mcux_add_iar_configuration] (Line 2935)
+  [mcux_add_iar_configuration] (Line 3069)
     CC "--diag_suppress=Ta184"  # Using zero sized arrays except for as last
     # member of a struct is discouraged and
     # dereferencing elements in such an array has
@@ -2726,73 +2864,76 @@ Total commands: 65
     # dereferencing elements in such an array has
     # undefined behavior
 
-  [mcux_add_iar_configuration] (Line 2946)
+  [mcux_add_iar_configuration] (Line 3080)
     CC "--vla"
     CX "--vla"
 
-  [mcux_add_iar_configuration] (Line 2951)
+  [mcux_add_iar_configuration] (Line 3085)
     CC "--diag_suppress=Pe1717"  # array of elements containing a flexible
     # array member is nonstandard
     CX "--diag_suppress=Pe1717"  # array of elements containing a flexible
     # array member is nonstandard
 
-  [mcux_add_source] (Line 3021)
+  [mcux_add_source] (Line 3155)
     TOOLCHAINS iar
     BASE_PATH ${SdkRootDirPath}
     SOURCES middleware/edgefast_open/include/zephyr/toolchain/iar/iar_missing_defs.h
     PREINCLUDE True
     PREINCLUDE_TYPE c_include cpp_include
 
-  [mcux_add_source] (Line 3112)
+  [mcux_add_source] (Line 3189)
+    SOURCES ./include/zephyr/usb/class/*.*
+
+  [mcux_add_source] (Line 3276)
     SOURCES ./lib/utils/dec.c
 
-  [mcux_add_source] (Line 3115)
+  [mcux_add_source] (Line 3279)
     SOURCES ./lib/utils/*.h
 
-  [mcux_add_source] (Line 3118)
+  [mcux_add_source] (Line 3282)
     SOURCES ./lib/utils/hex.c
 
-  [mcux_add_armgcc_configuration] (Line 3169)
+  [mcux_add_armgcc_configuration] (Line 3333)
     CC "-D__LINUX_ERRNO_EXTENSIONS__"
     CX "-D__LINUX_ERRNO_EXTENSIONS__"
 
-  [mcux_add_source] (Line 3202)
+  [mcux_add_source] (Line 3366)
     SOURCES ./lib/libc/iar/include/*.*
     TOOLCHAINS iar
 
-  [mcux_add_include] (Line 3209)
+  [mcux_add_include] (Line 3373)
     INCLUDES ./lib/libc/iar/include
     TOOLCHAINS iar
 
-  [mcux_add_source] (Line 3224)
+  [mcux_add_source] (Line 3388)
     SOURCES ./lib/libc/iar/include/sys/*.*
     TOOLCHAINS iar
 
-  [mcux_add_source] (Line 3239)
+  [mcux_add_source] (Line 3403)
     SOURCES ./lib/libc/iar/src/*.*
     TOOLCHAINS iar
 
-  [mcux_add_source] (Line 3266)
+  [mcux_add_source] (Line 3430)
     SOURCES ./lib/libc/arm/include/*.*
     TOOLCHAINS mdk
 
-  [mcux_add_include] (Line 3273)
+  [mcux_add_include] (Line 3437)
     INCLUDES ./lib/libc/arm/include
     TOOLCHAINS mdk
 
-  [mcux_add_source] (Line 3288)
+  [mcux_add_source] (Line 3452)
     SOURCES ./lib/libc/arm/include/sys/*.*
     TOOLCHAINS mdk
 
-  [mcux_add_source] (Line 3316)
+  [mcux_add_source] (Line 3480)
     SOURCES ./lib/libc/mcux/include/*.*
     TOOLCHAINS mcux
 
-  [mcux_add_include] (Line 3322)
+  [mcux_add_include] (Line 3486)
     INCLUDES ./lib/libc/mcux/include
     TOOLCHAINS mcux
 
-  [mcux_add_source] (Line 3337)
+  [mcux_add_source] (Line 3501)
     SOURCES ./lib/libc/mcux/src/*.*
     TOOLCHAINS mcux
 

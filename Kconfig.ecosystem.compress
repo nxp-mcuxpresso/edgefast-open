@@ -442,6 +442,10 @@ config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_did__42f7e86f
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_did)
 
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_ftp)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_ftp__e77bcf32
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_ftp)
+
 # Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_goep)
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_goep__572184e6
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_goep)
@@ -454,9 +458,21 @@ config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_hfp_hf__509dc304
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hfp_hf)
 
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_hid_device__300e5cea
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device)
+
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_hid_host__c05bd11a
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host)
+
 # Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_map)
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_map__fc413f3d
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_map)
+
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_opp)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_opp__d4e82325
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_opp)
 
 # Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_pbap)
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_pbap__813e4bdb
@@ -486,6 +502,10 @@ config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_bip__b3881d21
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_shell) && (MCUX_COMPONENT_middleware.edgefast_open.bt_bip)
 
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_ftp)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_ftp__ba96f9d1
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_shell) && (MCUX_COMPONENT_middleware.edgefast_open.bt_ftp)
+
 # Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_goep)
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_goep__937e4979
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_shell) && (MCUX_COMPONENT_middleware.edgefast_open.bt_goep)
@@ -494,9 +514,21 @@ config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_hfp_hf_bt_hfp_ag__9140adf8
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_shell) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hfp_hf || MCUX_COMPONENT_middleware.edgefast_open.bt_hfp_ag)
 
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_hid_device__fd7ddaf5
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_shell) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device)
+
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_hid_host__e6e186dc
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_shell) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host)
+
 # Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_map)
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_map__f61f27e3
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_shell) && (MCUX_COMPONENT_middleware.edgefast_open.bt_map)
+
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_opp)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_opp__8f205861
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.bt_classic) && (MCUX_COMPONENT_middleware.edgefast_open.bt_shell) && (MCUX_COMPONENT_middleware.edgefast_open.bt_opp)
 
 # Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_shell) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_pbap)
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_bt_classic_bt_shell_bt_pbap__f946bc93
@@ -613,6 +645,10 @@ config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_controller__35
 # Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.controller.lwip.config)
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_controller__f0b1252e
     def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci) && (MCUX_COMPONENT_middleware.edgefast_open.controller.lwip.config)
+
+# Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci_set_public_addr)
+config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_hci_set_public_addr__e82a7b38
+    def_bool (MCUX_COMPONENT_middleware.edgefast_open.bt) && (MCUX_COMPONENT_middleware.edgefast_open.bt_hci_set_public_addr)
 
 # Original: (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt) AND (CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_logging)
 config MCUX_COMPONENT_middleware.edgefast_open.compress.bt_bt_logging__096c9724

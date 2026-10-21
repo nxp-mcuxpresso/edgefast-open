@@ -306,7 +306,21 @@ mcux_add_source(
 mcux_add_source(
     SOURCES ./source/bluetooth/common/bt_str.c
 )
+mcux_add_source(
+    SOURCES ./source/bluetooth/common/hci_pkt.c
+)
+mcux_add_source(
+    SOURCES ./source/bluetooth/common/hci_lockstep.c
+)
 
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hci_set_public_addr)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/common/hci_public_addr.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/common/*.h
+    )
+endif()
 if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_rpa)
     mcux_add_source(
         SOURCES ./source/bluetooth/common/rpa.c
@@ -520,12 +534,6 @@ if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_smp_log_level_dbg OR CONFIG
   production."
     )
 endif()
-if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_fixed_passkey)
-  message(WARNING "CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_fixed_passkey is enabled
-  A fixed passkey is easy to deduce during the pairing procedure, do not use in
-  production."
-    )
-endif()
 if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_oob_data_fixed)
   message(WARNING "CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_oob_data_fixed is enabled.
   A hardcoded OOB data set will be stored in the image, do not use in
@@ -637,6 +645,22 @@ if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_map)
         SOURCES ./source/bluetooth/host/classic/*.h
     )
 endif()
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_ftp)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/ftp.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/*.h
+    )
+endif()
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_opp)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/opp.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/*.h
+    )
+endif()
 
 if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_classic)
     mcux_add_source(
@@ -707,6 +731,24 @@ if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_did)
     )
 endif()
 
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/hid_device.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/*.h
+    )
+endif()
+
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/hid_host.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/*.h
+    )
+endif()
+
 if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_avrcp_ct_cover_art OR CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_avrcp_tg_cover_art)
   mcux_add_source(
       SOURCES ./source/bluetooth/host/classic/avrcp_cover_art.c
@@ -725,8 +767,8 @@ if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_pbap)
     )
 endif()
 
-if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_pbap)
-  message(WARNING "CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_pbap: PBAP v1.x uses MD5 for authentication, which is "
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_obex_auth)
+  message(WARNING "CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_obex_auth: OBEX uses MD5 for authentication, which is "
                   "cryptographically weak.")
 endif()
 
@@ -753,10 +795,15 @@ mcux_add_source(
 )
 if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_rfcomm)
     mcux_add_source(
-        SOURCES ./source/bluetooth/host/classic/shell/spp.c
+        SOURCES ./source/bluetooth/host/classic/shell/rfcomm.c
     )
     mcux_add_source(
         SOURCES ./source/bluetooth/host/classic/shell/*.h
+    )
+endif()
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_rfcomm)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/spp.c
     )
 endif()
 if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_a2dp)
@@ -797,6 +844,22 @@ if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_bip)
         SOURCES ./source/bluetooth/host/classic/shell/*.h
     )
 endif()
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/hid_device.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/*.h
+    )
+endif()
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/hid_host.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/*.h
+    )
+endif()
 if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_avrcp_tg_cover_art OR CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_avrcp_ct_cover_art)
   mcux_add_source(
       SOURCES ./source/bluetooth/host/classic/shell/avrcp_cover_art.c
@@ -814,6 +877,22 @@ endif()
 if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_map)
     mcux_add_source(
         SOURCES ./source/bluetooth/host/classic/shell/map.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/*.h
+    )
+endif()
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_ftp)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/ftp.c
+    )
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/*.h
+    )
+endif()
+if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_opp)
+    mcux_add_source(
+        SOURCES ./source/bluetooth/host/classic/shell/opp.c
     )
     mcux_add_source(
         SOURCES ./source/bluetooth/host/classic/shell/*.h
@@ -1021,7 +1100,6 @@ if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt_tip)
         SOURCES ./source/bluetooth/services/*.h
     )
 endif()
-
 
 
 
@@ -1911,6 +1989,7 @@ endif()
         # edgefast_open_add_subdirectory_ifdef(CONFIG_BT mutex)
         # edgefast_open_add_subdirectory_ifdef(CONFIG_BT poll)
         # edgefast_open_add_subdirectory_ifdef(CONFIG_BT queue)
+        # edgefast_open_add_subdirectory_ifdef(CONFIG_BT random)
         # edgefast_open_add_subdirectory_ifdef(CONFIG_BT reboot)
         # edgefast_open_add_subdirectory_ifdef(CONFIG_BT sem)
         # edgefast_open_add_subdirectory_ifdef(CONFIG_BT shell)
@@ -2156,6 +2235,26 @@ mcux_add_source(
 
 mcux_add_source(
     SOURCES ./source/porting/queue/*.*
+)
+        endif()
+
+        # ----------------------------------------
+        # Conditional subdirectory: random
+        # Condition: CONFIG_BT
+        # Original: edgefast_open_add_subdirectory_ifdef(CONFIG_BT random)
+        # ----------------------------------------
+        if(CONFIG_MCUX_COMPONENT_middleware.edgefast_open.bt)
+
+            # ========================================
+            # Content from: source/porting/random/CMakeLists.txt
+            # ========================================
+# SPDX-License-Identifier: Apache-2.0
+
+mcux_add_source(
+    SOURCES ./source/porting/random/random.c
+)
+mcux_add_source(
+    SOURCES ./source/porting/random/*.h
 )
         endif()
 
@@ -2600,11 +2699,13 @@ mcux_add_source(
     # edgefast_open_add_subdirectory(kernel)
     # edgefast_open_add_subdirectory(linker)
     # edgefast_open_add_subdirectory(logging)
+    # edgefast_open_add_subdirectory(random)
     # edgefast_open_add_subdirectory(settings)
     # edgefast_open_add_subdirectory(shell)
     # edgefast_open_add_subdirectory(sys)
     # edgefast_open_add_subdirectory(syscalls)
     # edgefast_open_add_subdirectory(toolchain)
+    # edgefast_open_add_subdirectory(usb)
 
 mcux_add_source(
     SOURCES ./include/zephyr/*.*
@@ -2747,8 +2848,25 @@ mcux_add_source(
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+    # edgefast_open_add_subdirectory(bluetooth)
 mcux_add_source(
     SOURCES ./include/zephyr/drivers/*.*
+)
+
+    # ----------------------------------------
+    # Subdirectory: bluetooth
+    # Original: edgefast_open_add_subdirectory(bluetooth)
+    # ----------------------------------------
+
+    # ========================================
+    # Content from: include/zephyr/drivers/bluetooth/CMakeLists.txt
+    # ========================================
+# Copyright 2025 NXP
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+mcux_add_source(
+    SOURCES ./include/zephyr/drivers/bluetooth/*.*
 )
 
     # ----------------------------------------
@@ -2813,6 +2931,22 @@ mcux_add_source(
 
 mcux_add_source(
     SOURCES ./include/zephyr/logging/*.*
+)
+
+    # ----------------------------------------
+    # Subdirectory: random
+    # Original: edgefast_open_add_subdirectory(random)
+    # ----------------------------------------
+
+    # ========================================
+    # Content from: include/zephyr/random/CMakeLists.txt
+    # ========================================
+# Copyright 2026 NXP
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+mcux_add_source(
+    SOURCES ./include/zephyr/random/*.*
 )
 
     # ----------------------------------------
@@ -3024,6 +3158,36 @@ mcux_add_source(
     SOURCES middleware/edgefast_open/include/zephyr/toolchain/iar/iar_missing_defs.h
     PREINCLUDE True
     PREINCLUDE_TYPE c_include cpp_include
+)
+
+    # ----------------------------------------
+    # Subdirectory: usb
+    # Original: edgefast_open_add_subdirectory(usb)
+    # ----------------------------------------
+
+    # ========================================
+    # Content from: include/zephyr/usb/CMakeLists.txt
+    # ========================================
+# Copyright 2026 NXP
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+    # edgefast_open_add_subdirectory(class)
+
+    # ----------------------------------------
+    # Subdirectory: class
+    # Original: edgefast_open_add_subdirectory(class)
+    # ----------------------------------------
+
+    # ========================================
+    # Content from: include/zephyr/usb/class/CMakeLists.txt
+    # ========================================
+# Copyright 2026 NXP
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+mcux_add_source(
+    SOURCES ./include/zephyr/usb/class/*.*
 )
 endif()
 

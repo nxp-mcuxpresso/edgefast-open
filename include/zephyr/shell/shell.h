@@ -178,10 +178,16 @@ typedef int (*shell_cmd_handler_t)(const struct shell *sh, size_t argc, char *ar
     }
 
 #define _SHELL_CMD_ARG_REGISTER(line, command, cmdList, descriptor, func, minarg, additonarg)	\
-	static shell_status_t _CONCAT(func, line)(shell_handle_t sh, int32_t argc, char **argv)	\
+	static shell_status_t _CONCAT(shell_cmd_register_, line)(shell_handle_t sh, int32_t argc, char **argv)	\
 	{											\
 		__ASSERT(ctx_shell->sh == sh, "Invalid Shell");					\
-		int err = func(ctx_shell, argc, argv);						\
+		shell_cmd_handler_t handler = (shell_cmd_handler_t)func;			\
+												\
+		if (handler == NULL) {								\
+			return kStatus_SHELL_Error;						\
+		}										\
+												\
+		int err = handler(ctx_shell, argc, argv);					\
 		if (err < 0) {									\
 			return kStatus_SHELL_Error;						\
 		} else if (err == SHELL_CMD_HELP_PRINTED) {					\
@@ -193,7 +199,7 @@ typedef int (*shell_cmd_handler_t)(const struct shell *sh, size_t argc, char *ar
 	SHELL_COMMAND_SET_DEFINE(command,							\
 				(struct _shell_command **)cmdList,				\
 				SHELL_CMD_DESC(command, descriptor),				\
-				_CONCAT(func, line),						\
+				_CONCAT(shell_cmd_register_, line),				\
 				((minarg == 0) ? 0 : (minarg - 1)),				\
 				((minarg == 0) ? additonarg : (additonarg + minarg - 1))	\
 				)

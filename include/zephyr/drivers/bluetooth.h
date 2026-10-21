@@ -63,16 +63,28 @@ enum {
 	 * >   practical opportunity.
 	 */
 	BT_HCI_QUIRK_NO_AUTO_DLE = BIT(1),
+	/** The controller advertises the controller to host flow control
+	 * commands as supported but does not accept them. The host treats
+	 * the feature as not supported.
+	 */
+	BT_HCI_QUIRK_NO_FLOW_CONTROL = BIT(2),
+	/** No LE Advertising Set Terminated event when high duty cycle advertising times out.
+	 *
+	 * The controller reports the timeout of high duty cycle connectable directed advertising
+	 * enabled with the extended advertising commands with a connection complete event only.
+	 */
+	BT_HCI_QUIRK_NO_ADV_TERM_ON_DIR_TIMEOUT = BIT(3),
 };
+
 
 #define BT_DT_HCI_QUIRK_OR(node_id, prop, idx) \
 	UTIL_CAT(BT_HCI_QUIRK_, DT_STRING_UPPER_TOKEN_BY_IDX(node_id, prop, idx))
-#define BT_DT_HCI_QUIRKS_GET(node_id) COND_CODE_1(DT_NODE_HAS_PROP(node_id, bt_hci_quirks), \
+#define BT_DT_HCI_QUIRKS_GET(node_id) (COND_CODE_1(DT_NODE_HAS_PROP(node_id, bt_hci_quirks), \
 						  (DT_FOREACH_PROP_ELEM_SEP(node_id, \
 									    bt_hci_quirks, \
 									    BT_DT_HCI_QUIRK_OR, \
 									    (|))), \
-						  (0))
+						   (0)))
 #define BT_DT_HCI_QUIRKS_INST_GET(inst) BT_DT_HCI_QUIRKS_GET(DT_DRV_INST(inst))
 
 #define BT_DT_HCI_NAME_GET(node_id) DT_PROP_OR(node_id, bt_hci_name, "HCI")
@@ -138,6 +150,9 @@ typedef int (*bt_hci_recv_t)(const struct device *dev, struct net_buf *buf);
 struct bt_hci_driver_data {
 	/** Callback for the driver to deliver data received from the controller to the host. */
 	bt_hci_recv_t recv;
+#if defined(CONFIG_BT_HCI_SET_PUBLIC_ADDR) || defined(__DOXYGEN__)
+	bt_addr_t public_addr;
+#endif /* CONFIG_BT_HCI_SET_PUBLIC_ADDR */
 };
 
 /**
@@ -216,7 +231,6 @@ static inline int bt_hci_recv_err(const struct device *dev, struct net_buf *buf)
 	struct bt_hci_driver_data *data = dev->data;
 
 	if (data->recv == NULL) {
-		net_buf_unref(buf);
 		return -ENOTCONN;
 	}
 
@@ -278,26 +292,52 @@ static inline int bt_hci_open(const struct device *dev, bt_hci_recv_t recv)
 }
 
 /**
+ * @brief Check whether the HCI transport can be closed.
+ *
+ * Closing the transport is an optional driver operation. This tells its user
+ * up front whether bt_hci_close() can work, for example before it does
+ * something that only makes sense if the transport is closed afterwards.
+ *
+ * @param dev HCI device
+ *
+ * @retval true  The driver supports closing the transport.
+ * @retval false The driver does not support closing the transport.
+ */
+static inline bool bt_hci_can_close(const struct device *dev)
+{
+	return DEVICE_API_GET(bt_hci, dev)->close != NULL;
+}
+/**
  * @brief Close the HCI transport.
  *
- * Closes the HCI transport. This function must not return until the
- * transport is closed.
+ * Closes the HCI transport. When it succeeds, this function must not return
+ * until the transport is closed: the driver then no longer calls the recv
+ * callback, and the transport can be opened again with bt_hci_open(). When
+ * the function fails, the transport is still open and can be used as before.
+ *
+ * The function must not be called while a bt_hci_send() call is in progress,
+ * nor while another call to it, or to bt_hci_open(), is in progress, and
+ * bt_hci_send() must not be called while it runs. It must not be called from
+ * the recv callback, so that a driver is free to stop the thread it delivers
+ * its data from. It may block, and is called from thread context.
+ *
+ * The transport must be open, see bt_hci_send().
  *
  * @param dev HCI device
  *
  * @return 0 on success or negative POSIX error number on failure.
+ * @retval -ENOSYS The driver does not support closing the transport.
  */
 static inline int bt_hci_close(const struct device *dev)
 {
-	const struct bt_hci_driver_api *api = DEVICE_API_GET(bt_hci, dev);
 	struct bt_hci_driver_data *data = dev->data;
 	int err = 0;
 
-	if (api->close == NULL) {
+	if (!bt_hci_can_close(dev)) {
 		return -ENOSYS;
 	}
 
-	err = api->close(dev);
+	err = DEVICE_API_GET(bt_hci, dev)->close(dev);
 	if (err == 0) {
 		data->recv = NULL;
 	}
@@ -353,6 +393,8 @@ static inline int bt_hci_setup(const struct device *dev, struct bt_hci_setup_par
 	return api->setup(dev, params);
 }
 #endif
+void bt_hci_set_public_addr(const struct device *dev, const bt_addr_t *addr);
+const bt_addr_t *bt_hci_get_public_addr(const struct device *dev);
 
 /**
  * @}

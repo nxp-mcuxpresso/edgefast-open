@@ -12,6 +12,8 @@ zephyr_library_sources_ifdef(CONFIG_BT_AVCTP            avctp.c)
 zephyr_library_sources_ifdef(CONFIG_BT_RFCOMM           rfcomm.c)
 zephyr_library_sources_ifdef(CONFIG_BT_BIP              bip.c)
 zephyr_library_sources_ifdef(CONFIG_BT_MAP              map.c)
+zephyr_library_sources_ifdef(CONFIG_BT_FTP              ftp.c)
+zephyr_library_sources_ifdef(CONFIG_BT_OPP              opp.c)
 
 zephyr_library_sources_ifdef(
   CONFIG_BT_CLASSIC
@@ -46,6 +48,16 @@ zephyr_library_sources_ifdef(
   did.c
   )
 
+zephyr_library_sources_ifdef(
+  CONFIG_BT_HID_DEVICE
+  hid_device.c
+  )
+
+zephyr_library_sources_ifdef(
+  CONFIG_BT_HID_HOST
+  hid_host.c
+  )
+
 if(CONFIG_BT_AVRCP_CT_COVER_ART OR CONFIG_BT_AVRCP_TG_COVER_ART)
   zephyr_library_sources(avrcp_cover_art.c)
 endif()
@@ -55,8 +67,8 @@ zephyr_library_sources_ifdef(
   pbap.c
   )
 
-if(CONFIG_BT_PBAP)
-  message(WARNING "CONFIG_BT_PBAP: PBAP v1.x uses MD5 for authentication, which is "
+if(CONFIG_BT_OBEX_AUTH)
+  message(WARNING "CONFIG_BT_OBEX_AUTH: OBEX uses MD5 for authentication, which is "
                   "cryptographically weak.")
 endif()
 

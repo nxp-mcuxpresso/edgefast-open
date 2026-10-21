@@ -21,6 +21,10 @@ config MCUX_COMPONENT_middleware.edgefast_open.bt
     # Original type: bool
     def_bool BT
 
+config MCUX_COMPONENT_middleware.edgefast_open.bt_hci_set_public_addr
+    # Original type: bool
+    def_bool BT_HCI_SET_PUBLIC_ADDR
+
 config MCUX_COMPONENT_middleware.edgefast_open.bt_rpa
     # Original type: bool
     def_bool BT_RPA
@@ -100,10 +104,6 @@ config MCUX_COMPONENT_middleware.edgefast_open.bt_df
 config MCUX_COMPONENT_middleware.edgefast_open.bt_smp_log_level_dbg
     def_bool BT_SMP_LOG_LEVEL_DBG
 
-config MCUX_COMPONENT_middleware.edgefast_open.bt_fixed_passkey
-    # Original type: bool
-    def_bool BT_FIXED_PASSKEY
-
 config MCUX_COMPONENT_middleware.edgefast_open.bt_oob_data_fixed
     # Original type: bool
     def_bool BT_OOB_DATA_FIXED
@@ -151,6 +151,14 @@ config MCUX_COMPONENT_middleware.edgefast_open.bt_map
     # Original type: bool
     def_bool BT_MAP
 
+config MCUX_COMPONENT_middleware.edgefast_open.bt_ftp
+    # Original type: bool
+    def_bool BT_FTP
+
+config MCUX_COMPONENT_middleware.edgefast_open.bt_opp
+    # Original type: bool
+    def_bool BT_OPP
+
 config MCUX_COMPONENT_middleware.edgefast_open.bt_hfp_hf
     # Original type: bool
     def_bool BT_HFP_HF
@@ -167,6 +175,14 @@ config MCUX_COMPONENT_middleware.edgefast_open.bt_did
     # Original type: bool
     def_bool BT_DID
 
+config MCUX_COMPONENT_middleware.edgefast_open.bt_hid_device
+    # Original type: bool
+    def_bool BT_HID_DEVICE
+
+config MCUX_COMPONENT_middleware.edgefast_open.bt_hid_host
+    # Original type: bool
+    def_bool BT_HID_HOST
+
 config MCUX_COMPONENT_middleware.edgefast_open.bt_avrcp_ct_cover_art
     # Original type: bool
     def_bool BT_AVRCP_CT_COVER_ART
@@ -174,6 +190,10 @@ config MCUX_COMPONENT_middleware.edgefast_open.bt_avrcp_ct_cover_art
 config MCUX_COMPONENT_middleware.edgefast_open.bt_pbap
     # Original type: bool
     def_bool BT_PBAP
+
+config MCUX_COMPONENT_middleware.edgefast_open.bt_obex_auth
+    # Original type: bool
+    def_bool BT_OBEX_AUTH
 
 config MCUX_COMPONENT_middleware.edgefast_open.bt_shell
     # Original type: bool
