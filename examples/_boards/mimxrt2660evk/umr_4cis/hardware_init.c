@@ -260,8 +260,8 @@ uint32_t BOARD_SwitchAudioFreq(uint32_t sampleRate)
 /*${function:start}*/
 static void BOARD_InitQTPMPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_1_WAKE_QTPM0_CH1, 0x80U); /* PIO1_1: WAKE__QTPM_0 ch1, input buffer enable */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE_QTPM0_CH2, 0x80U); /* PIO1_2: WAKE__QTPM_1 ch0, input buffer enable */
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_1_WAKE__QTPM_CH1, 0x80U); /* PIO1_1: WAKE__QTPM_0 ch1, input buffer enable */
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE__QTPM_CH2, 0x80U); /* PIO1_2: WAKE__QTPM_1 ch0, input buffer enable */
 }
 
 void BOARD_SyncTimer_Init(void (*sync_timer_callback)(uint32_t sync_index, uint64_t bclk_count))

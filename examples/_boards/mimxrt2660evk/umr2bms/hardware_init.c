@@ -45,7 +45,7 @@ static volatile uint32_t SyncSignal_Index = 0; /* Running count of 2EL SyncSigna
 /*${function:start}*/
 static void BOARD_InitQTPMPins(void)
 {
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE_QTPM0_CH2, 0x80U); /* PIO1_2: WAKE__QTPM_1 ch0, input buffer enable */
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE__QTPM_CH2, 0x80U); /* PIO1_2: WAKE__QTPM_1 ch0, input buffer enable */
 }
 
 static void BOARD_SyncSignal_Init(void)

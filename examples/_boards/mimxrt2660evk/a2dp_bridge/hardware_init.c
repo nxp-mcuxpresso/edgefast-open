@@ -71,7 +71,7 @@ static void sync_signal_gpio_callback(void *param)
 static void BOARD_InitSyncSignalPins(void)
 {
     /* Mux PIO1_2 as WAKE_GPIO0 GPIO2. Input buffer enable (0x80U). */
-    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE_GPIO0_GPIO2, 0x80U);
+    IOMUXC_SetPin_Mux_Config(IOMUXC_PIO1_2_WAKE__GPIO_GPIO2, 0x80U);
 }
 
 void BOARD_SyncSignal_Init(void)
