@@ -288,7 +288,7 @@ static struct bt_sdp_record spp_rec_uuid128 = BT_SDP_RECORD(spp_attrs_uuid128);
 static void spp_hexdump(const uint8_t *data, size_t len);
 static void bt_spp_connected(struct bt_rfcomm_dlc *dlci);
 static void bt_spp_disconnected(struct bt_rfcomm_dlc *dlci);
-static void bt_spp_recv(struct bt_rfcomm_dlc *dlci, struct net_buf *buf);
+static int bt_spp_recv(struct bt_rfcomm_dlc *dlci, struct net_buf *buf);
 static int bt_spp_uuid_from_str(const char *str, struct bt_uuid *uuid);
 static int bt_spp_accept(struct bt_conn *conn, struct bt_rfcomm_server *server,
                          struct bt_rfcomm_dlc **dlc);
@@ -355,12 +355,15 @@ static void bt_spp_disconnected(struct bt_rfcomm_dlc *dlci)
     PRINTF("SPP: disconnected (spp=%p)\r\n", spp);
 }
 
-static void bt_spp_recv(struct bt_rfcomm_dlc *dlci, struct net_buf *buf)
+static int bt_spp_recv(struct bt_rfcomm_dlc *dlci, struct net_buf *buf)
 {
     struct bt_spp *spp = CONTAINER_OF(dlci, struct bt_spp, rfcomm_dlc);
 
     PRINTF("SPP: rx data (spp=%p, len=%u)\r\n", spp, (unsigned int)buf->len);
     spp_hexdump(buf->data, buf->len);
+
+    /* Data is consumed synchronously, so the stack owns the buffer afterwards. */
+    return 0;
 }
 
 static int bt_spp_uuid_from_str(const char *str, struct bt_uuid *uuid)

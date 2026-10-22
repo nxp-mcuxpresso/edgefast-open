@@ -370,8 +370,8 @@ K_FIFO_DEFINE(free_encoders);
 struct conn_state server_state[UNICAST_AUDIO_SERVER_COUNT];
 
 static struct bt_bap_stream_ops unicast_audio_stream_ops = {
-    .configured = unicast_client_stream_configured,
-    .qos_set = unicast_client_stream_qos_set,
+    .codec_configured = unicast_client_stream_configured,
+    .qos_configured = unicast_client_stream_qos_set,
     .enabled = unicast_client_stream_enabled,
     .started = unicast_client_stream_started,
     .metadata_updated = unicast_client_stream_metadata_updated,

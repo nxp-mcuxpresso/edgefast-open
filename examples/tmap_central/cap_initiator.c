@@ -97,8 +97,8 @@ static void unicast_stream_released(struct bt_bap_stream *stream)
 }
 
 static struct bt_bap_stream_ops unicast_stream_ops = {
-	.configured = unicast_stream_configured,
-	.qos_set = unicast_stream_qos_set,
+	.codec_configured = unicast_stream_configured,
+	.qos_configured = unicast_stream_qos_set,
 	.enabled = unicast_stream_enabled,
 	.started = unicast_stream_started,
 	.metadata_updated = unicast_stream_metadata_updated,
