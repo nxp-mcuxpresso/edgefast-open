@@ -16,10 +16,57 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/classic/sdp.h>
+#include <zephyr/bluetooth/classic/obex.h>
 #include <zephyr/bluetooth/classic/opp.h>
 
 #include <host/shell/bt.h>
 #include <common/bt_shell_private.h>
+
+struct opp_shell_body_print_data {
+	const char *prefix;
+	bool found;
+};
+
+static bool opp_shell_print_body_header(struct bt_obex_hdr *hdr, void *user_data)
+{
+	struct opp_shell_body_print_data *data = user_data;
+	const char *kind;
+
+	if (hdr->id != BT_OBEX_HEADER_ID_BODY && hdr->id != BT_OBEX_HEADER_ID_END_BODY) {
+		return true;
+	}
+
+	data->found = true;
+	kind = (hdr->id == BT_OBEX_HEADER_ID_END_BODY) ? "final body" : "body chunk";
+	if (hdr->len > 0) {
+		bt_shell_print("%s %s (%u bytes):\n%.*s", data->prefix, kind, hdr->len,
+			       (int)hdr->len, hdr->data);
+	} else {
+		bt_shell_print("%s %s (empty)", data->prefix, kind);
+	}
+
+	return true;
+}
+
+static void opp_shell_print_body_headers(struct net_buf *buf, const char *prefix)
+{
+	struct opp_shell_body_print_data data = {
+		.prefix = prefix,
+	};
+	int err;
+
+	if (buf == NULL) {
+		bt_shell_print("%s carries no body", prefix);
+		return;
+	}
+
+	err = bt_obex_header_parse(buf, opp_shell_print_body_header, &data);
+	if (err != 0) {
+		bt_shell_print("%s failed to parse headers (err %d)", prefix, err);
+	} else if (!data.found) {
+		bt_shell_print("%s carries no body", prefix);
+	}
+}
 
 #if defined(CONFIG_BT_OPP_CLIENT)
 
@@ -33,7 +80,9 @@ static uint8_t opp_rfcomm_channel;
  */
 static bool opp_cli_transport_active;
 
-/* Flag set by 'opp exchange' to auto-pull bcard after push completes. */
+/* Set by 'opp exchange' before its push is sent; cleared on the push's
+ * final response, abort or disconnect.
+ */
 static bool opp_cli_exchange_pending;
 
 /* Small static demo payloads for push commands. */
@@ -52,8 +101,10 @@ static uint8_t opp_sdp_cb(struct bt_conn *conn, struct bt_sdp_client_result *res
 	uint16_t rfcomm_ch;
 
 	if (result == NULL || result->resp_buf == NULL) {
-		/* Discovery finished (or empty record) - print a summary. */
-		bt_shell_print("OPP SDP: discovery complete: RFCOMM ch=%u", opp_rfcomm_channel);
+		/* Reached when no (further) record is resolved: the peer has no
+		 * OPP service or the discovery failed. A discovery that resolves
+		 * its records does not end with this call.
+		 */
 		if (opp_rfcomm_channel == 0) {
 			bt_shell_print("OPP SDP: no OPP service found on remote device");
 		}
@@ -104,63 +155,70 @@ static void opp_cli_connect(struct bt_opp_client *client, uint8_t rsp_code, uint
 static void opp_cli_disconnect(struct bt_opp_client *client, uint8_t rsp_code, struct net_buf *buf)
 {
 	bt_shell_print("OPP: OBEX disconnect rsp=0x%02x", rsp_code);
+	opp_cli_exchange_pending = false;
 }
 
 static void opp_cli_push(struct bt_opp_client *client, uint8_t rsp_code, struct net_buf *buf)
 {
+	struct net_buf *pull_buf;
+	int err;
+
 	bt_shell_print("OPP: push rsp=0x%02x", rsp_code);
 
-	/* If this push was part of a Business Card Exchange, auto-pull server's bcard. */
-	if (opp_cli_exchange_pending &&
-	    (rsp_code == BT_OPP_RSP_CODE_SUCCESS || rsp_code == BT_OPP_RSP_CODE_OK)) {
-		static const uint8_t empty_name[2] = {0x00, 0x00};
-		struct net_buf *pull_buf;
-		int err;
-
-		opp_cli_exchange_pending = false;
-		pull_buf = bt_opp_client_create_pdu(client, NULL);
-		if (pull_buf == NULL) {
-			bt_shell_print("OPP: exchange pull - create PDU failed");
-			return;
-		}
-
-		/* Type header: required by spec section 5.6. */
-		err = bt_obex_add_header_type(pull_buf, (uint16_t)(strlen(BT_OPP_TYPE_VCARD) + 1),
-					      (const uint8_t *)BT_OPP_TYPE_VCARD);
-		if (err != 0) {
-			bt_shell_print("OPP: exchange pull - add type header failed (err %d)", err);
-			net_buf_unref(pull_buf);
-			return;
-		}
-
-		/*
-		 * Empty Name header (2-byte UTF-16BE null terminator).
-		 * OPP Spec Table 5.3 marks Name as Mandatory for GET; section 5.6
-		 * states the Name is not used.  Sending an empty Name header
-		 * satisfies both requirements and improves interoperability.
-		 */
-		err = bt_obex_add_header_name(pull_buf, sizeof(empty_name), empty_name);
-		if (err != 0) {
-			bt_shell_print("OPP: exchange pull - add name header failed (err %d)", err);
-			net_buf_unref(pull_buf);
-			return;
-		}
-
-		err = bt_opp_client_pull(client, pull_buf);
-		if (err != 0) {
-			net_buf_unref(pull_buf);
-			bt_shell_print("OPP: exchange pull failed (err %d)", err);
-			return;
-		}
-
-		bt_shell_print("OPP: exchange - pulling server business card");
+	/* Only the final response to a Business Card Exchange push goes on. */
+	if (!opp_cli_exchange_pending || rsp_code == BT_OPP_RSP_CODE_CONTINUE) {
+		return;
 	}
+
+	/* The exchange push is over: consume the flag whatever the answer. */
+	opp_cli_exchange_pending = false;
+
+	if (rsp_code != BT_OPP_RSP_CODE_SUCCESS && rsp_code != BT_OPP_RSP_CODE_OK) {
+		bt_shell_print("OPP: exchange push rejected (rsp 0x%02x), skip pull", rsp_code);
+		return;
+	}
+
+	/* Auto-pull the server's business card. */
+	pull_buf = bt_opp_client_create_pdu(client, NULL);
+	if (pull_buf == NULL) {
+		bt_shell_print("OPP: exchange pull - create PDU failed");
+		return;
+	}
+
+	/* Type header: required by OPP Spec section 5.6. */
+	err = bt_obex_add_header_type(pull_buf, (uint16_t)(strlen(BT_OPP_TYPE_VCARD) + 1),
+				      (const uint8_t *)BT_OPP_TYPE_VCARD);
+	if (err != 0) {
+		bt_shell_print("OPP: exchange pull - add type header failed (err %d)", err);
+		net_buf_unref(pull_buf);
+		return;
+	}
+
+	/*
+	 * IrOBEX 1.2 section 8.4: the Default Get Object is requested
+	 * with the Type header and an empty Name header, which is
+	 * treated the same as no Name header.
+	 */
+	err = bt_obex_add_header_name(pull_buf, 0, NULL);
+	if (err != 0) {
+		bt_shell_print("OPP: exchange pull - add name header failed (err %d)", err);
+		net_buf_unref(pull_buf);
+		return;
+	}
+
+	err = bt_opp_client_pull(client, pull_buf);
+	if (err != 0) {
+		net_buf_unref(pull_buf);
+		bt_shell_print("OPP: exchange pull failed (err %d)", err);
+		return;
+	}
+
+	bt_shell_print("OPP: exchange - pulling server business card");
 }
 
 static void opp_cli_pull(struct bt_opp_client *client, uint8_t rsp_code, struct net_buf *buf)
 {
-	const uint8_t *body;
-	uint16_t body_len;
+	struct net_buf *next_buf;
 	int err;
 
 	bt_shell_print("OPP: pull rsp=0x%02x", rsp_code);
@@ -170,19 +228,27 @@ static void opp_cli_pull(struct bt_opp_client *client, uint8_t rsp_code, struct 
 		return;
 	}
 
-	if (bt_obex_has_header(buf, BT_OBEX_HEADER_ID_END_BODY)) {
-		err = bt_obex_get_header_end_body(buf, &body_len, &body);
-	} else {
-		err = bt_obex_get_header_body(buf, &body_len, &body);
-	}
+	opp_shell_print_body_headers(buf, "OPP: bcard");
 
-	if (err != 0) {
-		bt_shell_print("OPP: pull response carries no body");
+	if (rsp_code != BT_OPP_RSP_CODE_CONTINUE) {
 		return;
 	}
 
-	if (body != NULL && body_len > 0) {
-		bt_shell_print("OPP: bcard data (%u bytes):\n%.*s", body_len, (int)body_len, body);
+	/*
+	 * The server has more of the business card to send, possibly after a
+	 * response that carried no body at all. Ask for the next part with a
+	 * continuation request, which carries no headers.
+	 */
+	next_buf = bt_opp_client_create_pdu(client, NULL);
+	if (next_buf == NULL) {
+		bt_shell_print("OPP: pull continue - create PDU failed");
+		return;
+	}
+
+	err = bt_opp_client_pull(client, next_buf);
+	if (err != 0) {
+		net_buf_unref(next_buf);
+		bt_shell_print("OPP: pull continue failed (err %d)", err);
 	}
 }
 
@@ -272,15 +338,15 @@ static int cmd_opp_transport_connect(const struct shell *sh, size_t argc, char *
 	}
 
 	memset(&opp_client, 0, sizeof(opp_client));
+	opp_cli_transport_active = true;
 
 	err = bt_opp_client_transport_connect(default_conn, &opp_client, &opp_client_cb,
 					      opp_rfcomm_channel);
 	if (err != 0) {
+		opp_cli_transport_active = false;
 		shell_error(sh, "transport connect failed (err %d)", err);
 		return err;
 	}
-
-	opp_cli_transport_active = true;
 
 	shell_print(sh, "OPP transport connecting channel=%u", opp_rfcomm_channel);
 	return 0;
@@ -425,7 +491,6 @@ failed:
 /* opp pull - pull server's default business card */
 static int cmd_opp_pull(const struct shell *sh, size_t argc, char *argv[])
 {
-	static const uint8_t empty_name[2] = {0x00, 0x00};
 	struct net_buf *buf;
 	int err;
 
@@ -443,12 +508,11 @@ static int cmd_opp_pull(const struct shell *sh, size_t argc, char *argv[])
 	}
 
 	/*
-	 * Empty Name header (2-byte UTF-16BE null terminator).
-	 * OPP Spec Table 5.3 marks Name as Mandatory for GET; section 5.6
-	 * states the Name is not used.  Sending an empty Name header
-	 * satisfies both requirements and improves interoperability.
+	 * IrOBEX 1.2 section 8.4: the Default Get Object is requested with the
+	 * Type header and an empty Name header, which is treated the same as no
+	 * Name header.
 	 */
-	err = bt_obex_add_header_name(buf, sizeof(empty_name), empty_name);
+	err = bt_obex_add_header_name(buf, 0, NULL);
 	if (err != 0) {
 		shell_error(sh, "Fail to add name header %d", err);
 		goto failed;
@@ -477,6 +541,11 @@ static int cmd_opp_exchange(const struct shell *sh, size_t argc, char *argv[])
 	uint16_t name_len;
 	size_t data_len = strlen(opp_demo_vcard);
 	int err;
+
+	if (opp_cli_exchange_pending) {
+		shell_error(sh, "exchange already in progress");
+		return -EBUSY;
+	}
 
 	buf = bt_opp_client_create_pdu(&opp_client, NULL);
 	if (buf == NULL) {
@@ -511,14 +580,19 @@ static int cmd_opp_exchange(const struct shell *sh, size_t argc, char *argv[])
 		goto failed;
 	}
 
+	/* Set before sending: the response is handled in the RX thread and may
+	 * arrive before bt_opp_client_push() returns.
+	 */
+	opp_cli_exchange_pending = true;
+
 	/* Single-packet push: End-of-Body is already in buf, so final=true. */
 	err = bt_opp_client_push(&opp_client, true, buf);
 	if (err != 0) {
+		opp_cli_exchange_pending = false;
 		shell_error(sh, "exchange push failed (err %d)", err);
 		goto failed;
 	}
 
-	opp_cli_exchange_pending = true;
 	shell_print(sh, "OPP Business Card Exchange: push started (pull will auto-trigger)");
 	return 0;
 
@@ -545,11 +619,11 @@ static int cmd_opp_abort(const struct shell *sh, size_t argc, char *argv[])
 
 #if defined(CONFIG_BT_OPP_SERVER)
 
-/* Pre-assign a fixed RFCOMM channel for the shell OPP server so the SDP
- * record can reference it at compile time.  Channel 5 is used by the
- * opp_push_server sample and is a reasonable default for the shell.
+/* The RFCOMM channel is left at 0 so that bt_opp_server_transport_register()
+ * allocates a free one. The SDP record below points at this field and is
+ * registered after the transport, so it advertises the allocated channel.
  */
-#define OPP_SHELL_RFCOMM_CHANNEL 5U
+static struct bt_opp_server_transport g_shell_transport_server;
 
 static struct bt_sdp_attribute opp_shell_attrs[] = {
 	BT_SDP_NEW_SERVICE,
@@ -587,7 +661,7 @@ static struct bt_sdp_attribute opp_shell_attrs[] = {
 			},
 			{
 				BT_SDP_TYPE_SIZE(BT_SDP_UINT8),
-				BT_SDP_ARRAY_8(OPP_SHELL_RFCOMM_CHANNEL)
+				&g_shell_transport_server.server.rfcomm.channel
 			},
 			)
 		},
@@ -616,7 +690,8 @@ static struct bt_sdp_attribute opp_shell_attrs[] = {
 			},
 			{
 				BT_SDP_TYPE_SIZE(BT_SDP_UINT16),
-				BT_SDP_ARRAY_16(0x0100) /* v1.1 */
+				/* OPP v1.1 Table 6.1 lists 0x0100 for v1.1, not 0x0101 */
+				BT_SDP_ARRAY_16(0x0100)
 			},
 			)
 		},
@@ -663,6 +738,8 @@ static struct bt_sdp_record opp_shell_sdp_rec = BT_SDP_RECORD(opp_shell_attrs);
 struct opp_shell_server_inst {
 	struct bt_opp_server server;
 	bool in_use;
+	bool push_final;
+	bool pull_final;
 };
 
 static struct opp_shell_server_inst g_shell_server_inst;
@@ -674,10 +751,18 @@ static void opp_srv_sh_transport_connected(struct bt_conn *conn, struct bt_opp_s
 
 static void opp_srv_sh_transport_disconnected(struct bt_opp_server *server)
 {
+	int err;
+
 	bt_shell_print("OPP Server: transport disconnected");
 
 	/* Release the single instance slot for reuse on the next connection. */
 	if (&g_shell_server_inst.server == server) {
+		g_shell_server_inst.pull_final = false;
+		err = bt_opp_server_unregister(server);
+		if (err != 0) {
+			bt_shell_error("OPP Server: unregister failed (err %d)", err);
+		}
+
 		g_shell_server_inst.in_use = false;
 	}
 }
@@ -704,7 +789,9 @@ static void opp_srv_sh_push(struct bt_opp_server *server, bool final, struct net
 	uint16_t name_len;
 	const uint8_t *type;
 	uint16_t type_len;
-	bool is_eob = bt_obex_has_header(buf, BT_OBEX_HEADER_ID_END_BODY);
+	g_shell_server_inst.push_final = final;
+	bt_shell_print("OPP Server: push req, final %s, data len %u", final ? "true" : "false",
+		       buf->len);
 
 	if (bt_obex_get_header_name(buf, &name_len, &name) == 0 && name_len > 0) {
 		/* Name is UTF-16BE; print byte count only (conversion out of scope). */
@@ -715,39 +802,29 @@ static void opp_srv_sh_push(struct bt_opp_server *server, bool final, struct net
 		bt_shell_print("OPP Server: push type: %.*s", (int)(type_len - 1), type);
 	}
 
-	if (is_eob) {
-		const uint8_t *body;
-		uint16_t body_len;
+	opp_shell_print_body_headers(buf, "OPP Server: push");
 
-		if (bt_obex_get_header_end_body(buf, &body_len, &body) == 0 && body != NULL &&
-		    body_len > 0) {
-			bt_shell_print("OPP Server: push body (%u bytes):\n%.*s", body_len,
-				       (int)body_len, body);
-		}
-		bt_shell_print("OPP Server: push complete (EOB)");
+	/* Do NOT auto-reply; let the user drive the response via shell command. */
+	if (final) {
+		bt_shell_print("OPP Server: push complete, run 'opp server_push_rsp "
+			       "[success|reject|toobig|unsupported]' to respond");
 	} else {
-		const uint8_t *body;
-		uint16_t body_len;
-
-		if (bt_obex_get_header_body(buf, &body_len, &body) == 0 && body != NULL &&
-		    body_len > 0) {
-			bt_shell_print("OPP Server: push body chunk (%u bytes):\n%.*s", body_len,
-				       (int)body_len, body);
-		}
+		bt_shell_print("OPP Server: run 'opp server_push_rsp "
+			       "[continue|reject|toobig|unsupported]' to respond");
 	}
-
-	/* Do NOT auto-reply; let the user drive the response via shell command.
-	 * Use: opp server_push_rsp [continue|success|reject|toobig|unsupported]
-	 */
-	bt_shell_print("OPP Server: run 'opp server_push_rsp "
-		       "[continue|success|reject|toobig|unsupported]' to respond");
 }
 
-static void opp_srv_sh_pull(struct bt_opp_server *server, struct net_buf *buf)
+static void opp_srv_sh_pull(struct bt_opp_server *server, bool final, struct net_buf *buf)
 {
-	bt_shell_print("OPP Server: business card pull request");
-	bt_shell_print("OPP Server: run 'opp server_pull_rsp [success|reject|notfound]' to "
-		       "respond");
+	g_shell_server_inst.pull_final = final;
+	bt_shell_print("OPP Server: business card pull request (final %d)", final);
+	if (final) {
+		bt_shell_print("OPP Server: run 'opp server_pull_rsp "
+			       "[continue|success|reject|notfound]' to respond");
+	} else {
+		bt_shell_print("OPP Server: request is incomplete; run "
+			       "'opp server_pull_rsp continue'");
+	}
 	/* Do NOT auto-reply; user drives the response via shell commands. */
 }
 
@@ -772,20 +849,29 @@ static int opp_shell_transport_accept(struct bt_conn *conn,
 				      struct bt_opp_server_transport *transport_server,
 				      struct bt_opp_server **opp_server)
 {
+	int err;
+
 	if (g_shell_server_inst.in_use) {
 		return -ENOMEM;
 	}
 
 	memset(&g_shell_server_inst, 0, sizeof(g_shell_server_inst));
+
+	err = bt_opp_server_register(&g_shell_server_inst.server, &opp_server_cb);
+	if (err != 0) {
+		return err;
+	}
+
+	/* Claim the slot only once the instance is registered. Rejecting the
+	 * connection here means the transport is never established, so
+	 * opp_srv_sh_transport_disconnected(), which is what releases the slot
+	 * again, is never called.
+	 */
 	g_shell_server_inst.in_use = true;
 	*opp_server = &g_shell_server_inst.server;
-	return bt_opp_server_register(*opp_server, &opp_server_cb);
-}
 
-static struct bt_opp_server_transport g_shell_transport_server = {
-	.server = {.rfcomm = {.channel = OPP_SHELL_RFCOMM_CHANNEL}},
-	.accept = opp_shell_transport_accept,
-};
+	return 0;
+}
 
 static bool g_server_registered;
 
@@ -799,15 +885,20 @@ static int cmd_opp_server_register(const struct shell *sh, size_t argc, char *ar
 		return 0;
 	}
 
+	/* The channel is only set once the transport is registered. */
+	if (g_shell_transport_server.server.rfcomm.channel == 0U) {
+		g_shell_transport_server.accept = opp_shell_transport_accept;
+		err = bt_opp_server_transport_register(&g_shell_transport_server);
+		if (err != 0) {
+			g_shell_transport_server.server.rfcomm.channel = 0U;
+			shell_error(sh, "transport register failed (err %d)", err);
+			return err;
+		}
+	}
+
 	err = bt_sdp_register_service(&opp_shell_sdp_rec);
 	if (err != 0 && err != -EEXIST) {
 		shell_error(sh, "SDP register failed (err %d)", err);
-		return err;
-	}
-
-	err = bt_opp_server_transport_register(&g_shell_transport_server);
-	if (err != 0) {
-		shell_error(sh, "transport register failed (err %d)", err);
 		return err;
 	}
 
@@ -827,7 +918,8 @@ static int cmd_opp_server_disconnect_rsp(const struct shell *sh, size_t argc, ch
 		return -ENODEV;
 	}
 
-	err = bt_opp_server_disconnect(&g_shell_server_inst.server, BT_OPP_RSP_CODE_SUCCESS, NULL);
+	err = bt_opp_server_disconnect(&g_shell_server_inst.server, BT_OPP_RSP_CODE_SUCCESS,
+					   NULL);
 	if (err != 0) {
 		shell_error(sh, "disconnect rsp failed (err %d)", err);
 		return err;
@@ -837,7 +929,7 @@ static int cmd_opp_server_disconnect_rsp(const struct shell *sh, size_t argc, ch
 	return 0;
 }
 
-/* opp server_connect_rsp <success|reject> [mopl] - respond to incoming connect */
+/* opp server_connect_rsp [success|reject] [mopl] - respond to incoming connect */
 static int cmd_opp_server_connect_rsp(const struct shell *sh, size_t argc, char *argv[])
 {
 	uint8_t rsp = BT_OPP_RSP_CODE_SUCCESS;
@@ -874,16 +966,20 @@ static int cmd_opp_server_connect_rsp(const struct shell *sh, size_t argc, char 
 	return 0;
 }
 
-/* opp server_push_rsp <continue|success|reject> - respond to push */
+/* opp server_push_rsp [continue|success|reject|toobig|unsupported] - respond to push.
+ * Default: success for a final PUT, continue otherwise.
+ */
 static int cmd_opp_server_push_rsp(const struct shell *sh, size_t argc, char *argv[])
 {
-	uint8_t rsp = BT_OPP_RSP_CODE_SUCCESS;
+	uint8_t rsp;
 	int err;
 
 	if (!g_shell_server_inst.in_use) {
 		shell_error(sh, "No active server connection");
 		return -ENODEV;
 	}
+
+	rsp = g_shell_server_inst.push_final ? BT_OPP_RSP_CODE_SUCCESS : BT_OPP_RSP_CODE_CONTINUE;
 
 	if (argc >= 2) {
 		if (strcmp(argv[1], "success") == 0) {
@@ -913,12 +1009,13 @@ static int cmd_opp_server_push_rsp(const struct shell *sh, size_t argc, char *ar
 	return 0;
 }
 
-/* opp server_pull_rsp [success|reject|notfound] - respond to business card pull */
+/* opp server_pull_rsp [continue|success|reject|notfound] - respond to business card pull */
 static int cmd_opp_server_pull_rsp(const struct shell *sh, size_t argc, char *argv[])
 {
 	static const char shell_vcard[] =
 		"BEGIN:VCARD\r\nVERSION:2.1\r\nFN:Zephyr Shell Server\r\nEND:VCARD\r\n";
-	uint8_t rsp_code = BT_OPP_RSP_CODE_SUCCESS;
+	uint8_t rsp_code = g_shell_server_inst.pull_final ? BT_OPP_RSP_CODE_SUCCESS :
+							     BT_OPP_RSP_CODE_CONTINUE;
 	int err;
 
 	if (!g_shell_server_inst.in_use) {
@@ -927,17 +1024,25 @@ static int cmd_opp_server_pull_rsp(const struct shell *sh, size_t argc, char *ar
 	}
 
 	if (argc >= 2) {
-		if (strcmp(argv[1], "success") == 0) {
+		if (strcmp(argv[1], "continue") == 0) {
+			rsp_code = BT_OPP_RSP_CODE_CONTINUE;
+		} else if (strcmp(argv[1], "success") == 0) {
 			rsp_code = BT_OPP_RSP_CODE_SUCCESS;
 		} else if (strcmp(argv[1], "reject") == 0) {
 			rsp_code = BT_OPP_RSP_CODE_FORBIDDEN;
 		} else if (strcmp(argv[1], "notfound") == 0) {
 			rsp_code = BT_OPP_RSP_CODE_NOT_FOUND;
 		} else {
-			shell_error(sh, "Unknown response '%s'. Use: success | reject | notfound",
+			shell_error(sh, "Unknown response '%s'. Use: "
+				    "continue | success | reject | notfound",
 				    argv[1]);
 			return -EINVAL;
 		}
+	}
+
+	if (!g_shell_server_inst.pull_final && rsp_code != BT_OPP_RSP_CODE_CONTINUE) {
+		shell_error(sh, "Incomplete GET request must be answered with continue");
+		return -EINVAL;
 	}
 
 	if (rsp_code == BT_OPP_RSP_CODE_SUCCESS) {
@@ -964,7 +1069,8 @@ static int cmd_opp_server_pull_rsp(const struct shell *sh, size_t argc, char *ar
 			return err;
 		}
 
-		err = bt_opp_server_pull(&g_shell_server_inst.server, BT_OPP_RSP_CODE_SUCCESS, buf);
+		err = bt_opp_server_pull(&g_shell_server_inst.server, BT_OPP_RSP_CODE_SUCCESS,
+					     buf);
 		if (err != 0) {
 			net_buf_unref(buf);
 		}
@@ -1030,10 +1136,11 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 	SHELL_CMD_ARG(server_disconnect_rsp, NULL, "Send OBEX DISCONNECT response",
 		      cmd_opp_server_disconnect_rsp, 1, 0),
 	SHELL_CMD_ARG(server_push_rsp, NULL,
-		      "[continue|success|reject|toobig|unsupported]  Send PUT response",
+		      "[continue|success|reject|toobig|unsupported]  Send PUT response "
+		      "(default: success if final, else continue)",
 		      cmd_opp_server_push_rsp, 1, 1),
 	SHELL_CMD_ARG(server_pull_rsp, NULL,
-		      "[success|reject|notfound]  Send GET response for business card pull",
+			      "[continue|success|reject|notfound]  Send GET response for business card pull",
 		      cmd_opp_server_pull_rsp, 1, 1),
 	SHELL_CMD_ARG(server_abort_rsp, NULL, "Send ABORT response", cmd_opp_server_abort_rsp, 1,
 		      0),

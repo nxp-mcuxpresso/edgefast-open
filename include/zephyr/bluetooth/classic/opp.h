@@ -18,6 +18,14 @@
  * @version 0.1.0
  * @ingroup bluetooth
  * @{
+ *
+ * This implementation targets Object Push Profile v1.1, which builds on
+ * GOEP v1.1 (OBEX over RFCOMM) and IrOBEX v1.2. GOEP v2.0 adds OBEX over L2CAP,
+ * which IrDA Interoperability v2.0 defines, and the IrOBEX v1.5 features Single
+ * Response Mode and reliable sessions. The OPP ICS only allows those from
+ * OPP v1.2 on, so they are not used: the APIs below reject a buffer that
+ * carries a header of such a feature, as they do for every header OPP Spec
+ * Table 5.2 and Table 5.3 exclude.
  */
 
 #include <zephyr/kernel.h>
@@ -34,7 +42,7 @@ extern "C" {
  * Use this UUID as the search target when performing SDP discovery for OPP.
  * Defined as OBEXObjectPush (0x1105) in the Bluetooth Assigned Numbers.
  */
-#define BT_OPP_SDP_UUID BT_UUID_DECLARE_16(0x1105)
+#define BT_OPP_SDP_UUID BT_UUID_DECLARE_16(BT_SDP_OBEX_OBJPUSH_SVCLASS)
 
 /**
  * @brief SDP attribute ID for the Supported Formats List attribute.
@@ -42,7 +50,7 @@ extern "C" {
  * Mandatory for OPP servers. Contains a sequence of @ref bt_opp_format
  * values describing the object types the server can receive.
  */
-#define BT_OPP_SDP_ATTR_SUPPORTED_FORMATS 0x0303
+#define BT_OPP_SDP_ATTR_SUPPORTED_FORMATS BT_SDP_ATTR_SUPPORTED_FORMATS_LIST
 
 /** @brief OBEX Type header value for vCard 2.1 / vCard 3.0 objects. */
 #define BT_OPP_TYPE_VCARD    "text/x-vcard"
@@ -87,8 +95,8 @@ enum bt_opp_format {
  *
  * Mapped from OBEX response codes. These are the values carried by the
  * `rsp_code` parameter of the OPP operation callbacks and response APIs. A
- * response code received from a remote device is not validated against this
- * list, so it may hold any value defined by @ref bt_obex_rsp_code.
+ * response code received from a remote device is passed on unchecked, so it
+ * may also hold a value that @ref bt_obex_rsp_code does not define.
  */
 enum bt_opp_rsp_code {
 	/** Continue - more data follows. */
@@ -125,13 +133,18 @@ struct bt_opp_client;
 /**
  * @brief OPP Push Client callback operations structure.
  *
- * The @ref bt_opp_client_cb.connect() and @ref bt_opp_client_cb.disconnect()
- * callbacks are mandatory and are validated by
- * @ref bt_opp_client_transport_connect. The response callback of an operation
- * is mandatory for that operation only: @ref bt_opp_client_push,
- * @ref bt_opp_client_pull and @ref bt_opp_client_abort reject the request when
- * the matching callback is NULL, so a client that never issues an operation
- * does not have to handle its response. The transport callbacks are optional.
+ * Every callback is mandatory except @ref bt_opp_client_cb.pull(), and
+ * @ref bt_opp_client_transport_connect validates that they are all set:
+ *
+ * - The two transport callbacks are the only report the application gets of the
+ *   transport coming up or going away, and the API exposes no way to query that
+ *   state.
+ * - Per the OPP Spec the Push Client shall support the Connect, Disconnect, Put
+ *   and Abort operations.
+ *
+ * The Get operation is optional, so pull() is only needed by a client that
+ * pulls the server's business card; @ref bt_opp_client_pull rejects the request
+ * when it is NULL.
  *
  * The structure must remain valid and constant for the entire lifetime of the
  * Push Client instance.
@@ -152,7 +165,11 @@ struct bt_opp_client_cb {
 	/**
 	 * @brief Transport disconnected callback.
 	 *
-	 * Called when the transport connection to the Push Server is closed.
+	 * Called when the transport connection to the Push Server is closed,
+	 * either by the peer or on completion of
+	 * @ref bt_opp_client_transport_disconnect. It is also called, without a
+	 * preceding @ref bt_opp_client_cb.transport_connected(), when a connection
+	 * attempt fails after @ref bt_opp_client_transport_connect has returned 0.
 	 *
 	 * @param client  OPP Push Client object.
 	 */
@@ -162,7 +179,7 @@ struct bt_opp_client_cb {
 	 * @brief OBEX connect response callback.
 	 *
 	 * Called when the OBEX CONNECT response is received from the Push
-	 * Server. This callback is mandatory.
+	 * Server.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
@@ -180,8 +197,13 @@ struct bt_opp_client_cb {
 	/**
 	 * @brief OBEX disconnect response callback.
 	 *
-	 * Called when the OBEX DISCONNECT response is received. This callback is
-	 * mandatory.
+	 * Called when the OBEX DISCONNECT response is received. Per IrOBEX 1.2
+	 * section 3.3.2 a disconnect may not be refused. With @p rsp_code
+	 * @ref BT_OPP_RSP_CODE_SUCCESS the OBEX connection is gone once this is
+	 * called. Any other @p rsp_code means the server refused it: the OBEX
+	 * connection is still established while this callback runs, and the
+	 * transport is closed right after it returns, which the
+	 * @ref bt_opp_client_cb.transport_disconnected() callback reports.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
@@ -202,8 +224,6 @@ struct bt_opp_client_cb {
 	 * next body chunk; @ref BT_OPP_RSP_CODE_SUCCESS indicates the transfer
 	 * is complete.
 	 *
-	 * Required by @ref bt_opp_client_push.
-	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
 	 *       copy any data it needs afterwards.
@@ -221,7 +241,8 @@ struct bt_opp_client_cb {
 	 * Default Get Object. Per OPP Spec section 5.6, the server returns
 	 * @ref BT_OPP_RSP_CODE_NOT_FOUND when no default object is available.
 	 *
-	 * Required by @ref bt_opp_client_pull.
+	 * This callback is optional; only a client that pulls the server's
+	 * business card needs it.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
@@ -236,16 +257,21 @@ struct bt_opp_client_cb {
 	/**
 	 * @brief Abort response callback.
 	 *
-	 * Called when the OBEX ABORT response is received.
+	 * Called when the server answers the OBEX ABORT request with
+	 * @ref BT_OPP_RSP_CODE_SUCCESS, which per IrOBEX 1.2 section 3.3.5
+	 * tells the client that the server is resynchronized with it.
 	 *
-	 * Required by @ref bt_opp_client_abort.
+	 * Any other response code leaves the client without that guarantee, so
+	 * the stack closes the transport without calling this callback. The
+	 * application only gets @ref bt_opp_client_cb.transport_disconnected()
+	 * and never sees the response code.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
 	 *       copy any data it needs afterwards.
 	 *
 	 * @param client    OPP Push Client object.
-	 * @param rsp_code  Response code, @ref bt_opp_rsp_code.
+	 * @param rsp_code  Response code, always @ref BT_OPP_RSP_CODE_SUCCESS.
 	 * @param buf       Optional response headers buffer, or NULL.
 	 */
 	void (*abort)(struct bt_opp_client *client, uint8_t rsp_code, struct net_buf *buf);
@@ -270,26 +296,35 @@ struct bt_opp_client {
 
 	/** @internal OPP OBEX connection state (atomic). */
 	atomic_t _state;
+
+	/** @internal Push operation state (atomic). */
+	atomic_t _push_state;
+
+	/** @internal Pull operation state (atomic). */
+	atomic_t _pull_state;
 };
 
 /**
  * @brief Connect the Push Client to a Push Server transport.
  *
  * Establishes the GOEP v1.1 (RFCOMM) transport connection using the channel
- * obtained from SDP discovery (Protocol Descriptor List). On success the
- * @ref bt_opp_client_cb.transport_connected() callback is called; after that,
- * call @ref bt_opp_client_connect to establish the OBEX connection.
+ * obtained from SDP discovery (Protocol Descriptor List). Once the transport
+ * is up the @ref bt_opp_client_cb.transport_connected() callback is called;
+ * after that, call @ref bt_opp_client_connect to establish the OBEX
+ * connection. If this function returns 0 but the transport cannot be
+ * established, @ref bt_opp_client_cb.transport_disconnected() is called
+ * instead.
  *
  * @param conn     ACL connection object.
  * @param client   Push Client instance to connect.
  * @param cb       Callback operations structure, @ref bt_opp_client_cb. Must not
- *                 be NULL and must provide @ref bt_opp_client_cb.connect() and
- *                 @ref bt_opp_client_cb.disconnect().
+ *                 be NULL and must provide every mandatory callback.
  * @param channel  RFCOMM channel from SDP discovery.
  *
  * @retval 0 on success.
  * @retval -EINVAL Invalid parameter, or a mandatory callback is missing.
- * @retval -EALREADY Transport has been connected.
+ * @retval -EALREADY Transport is connected, or a transport connection or
+ *         disconnection is in progress.
  * @retval -errno Error code of the underlying transport on failure.
  */
 int bt_opp_client_transport_connect(struct bt_conn *conn, struct bt_opp_client *client,
@@ -328,7 +363,10 @@ int bt_opp_client_transport_disconnect(struct bt_opp_client *client);
  *                the OPP module.
  *
  * @return Pointer to the allocated buffer with reserved headroom, or NULL if
- *         @p client is NULL or no buffer is available.
+ *         @p client is NULL or has not been passed to
+ *         @ref bt_opp_client_transport_connect yet. When the pool is empty
+ *         the call blocks until a buffer is freed, except when called from any work queue
+ *         (including the system work queue), and returns NULL instead.
  */
 struct net_buf *bt_opp_client_create_pdu(struct bt_opp_client *client, struct net_buf_pool *pool);
 
@@ -348,7 +386,8 @@ struct net_buf *bt_opp_client_create_pdu(struct bt_opp_client *client, struct ne
  * @param buf     Optional additional OBEX headers buffer, or NULL.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
+ * @retval -EINVAL Invalid parameter, or @p buf carries a header the profile
+ *         excludes, such as Target.
  * @retval -ENOTCONN Transport is not connected.
  * @retval -EALREADY OBEX connection has been established, or a CONNECT request
  *         is outstanding.
@@ -369,7 +408,8 @@ int bt_opp_client_connect(struct bt_opp_client *client, uint16_t mopl, struct ne
  * @param buf     Optional OBEX headers buffer, or NULL.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
+ * @retval -EINVAL Invalid parameter, or @p buf carries a header the profile
+ *         excludes.
  * @retval -ENOTCONN OBEX connection is not established.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
@@ -378,20 +418,31 @@ int bt_opp_client_disconnect(struct bt_opp_client *client, struct net_buf *buf);
 /**
  * @brief Push an object to the Push Server (OBEX PUT).
  *
- * Sends an OBEX PUT request to deliver an object to the server's inbox.
- * Per OPP Spec sections 4.2.2 and 5.5:
- * - The Name header (@ref BT_OBEX_HEADER_ID_NAME) shall be included.
- * - The Length header (@ref BT_OBEX_HEADER_ID_LEN) shall be included.
- * - The Type header (@ref BT_OBEX_HEADER_ID_TYPE) should be included, holding
- *   one of the object types listed above, such as @ref BT_OPP_TYPE_VCARD.
- * - The Body (@ref BT_OBEX_HEADER_ID_BODY) and End-of-Body
- *   (@ref BT_OBEX_HEADER_ID_END_BODY) headers carry the object data.
+ * Sends an OBEX PUT request to deliver an object to the server's inbox. OPP Spec
+ * Table 5.2 gives the headers the Object Push feature uses, and the first
+ * request of a push operation is where they describe the object:
+ * - The Name header (@ref BT_OBEX_HEADER_ID_NAME) is mandatory (M).
+ * - The Length header (@ref BT_OBEX_HEADER_ID_LEN) is mandatory (M).
+ * - The Type header (@ref BT_OBEX_HEADER_ID_TYPE) is optional (O), but OPP Spec
+ *   section 5.5 highly recommends it: it is what tells the server the object
+ *   format, for example @ref BT_OPP_TYPE_VCARD, and a server that does not
+ *   support a format has to be able to refuse a push of it (OPP Spec Table 4.1,
+ *   first footnote). A push without it is dispatched on the Name header alone,
+ *   so include it whenever the format is known.
  *
- * For multi-packet transfers, set @p final to false and use
- * @ref BT_OBEX_HEADER_ID_BODY for every intermediate packet. Set @p final to
- * true and use @ref BT_OBEX_HEADER_ID_END_BODY for the last (or only) packet.
- * The caller shall not mix the two headers within the same packet, and shall use
- * End-of-Body exclusively in the packet where @p final is true.
+ * GOEP section 5.5.1, Table 5.8, which OPP Spec section 5.5 refers to, puts the
+ * Name header in the first request of the operation. This API requires Length
+ * there as well, following the IrOBEX 1.2 section 3.3.3.1 recommendation that
+ * the headers describing the object precede its Body. It does not enforce
+ * Type; intermediate requests repeat none of them.
+ *
+ * The object data travels in the Body (@ref BT_OBEX_HEADER_ID_BODY) header,
+ * except for the last chunk, which uses End-of-Body
+ * (@ref BT_OBEX_HEADER_ID_END_BODY). Per IrOBEX 1.2 section 2.2.9 End-of-Body
+ * has to be the final header associated with the object, so a request may carry
+ * Body followed by End-of-Body but nothing of the object after it. This API only
+ * requires that the request with @p final set carries End-of-Body; the order of
+ * the headers inside @p buf is the caller's responsibility.
  *
  * The @ref bt_opp_client_cb.push() callback is called after each PUT response;
  * @ref BT_OPP_RSP_CODE_CONTINUE means the server is ready for the next chunk.
@@ -406,10 +457,12 @@ int bt_opp_client_disconnect(struct bt_opp_client *client, struct net_buf *buf);
  * @param buf     Buffer carrying the OBEX headers of the request.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
- * @retval -ENOTSUP @ref bt_opp_client_cb.push() is not provided.
+ * @retval -EINVAL Invalid parameter, or @p buf carries a header the profile
+ *         excludes.
  * @retval -ENOTCONN OBEX connection is not established.
- * @retval -ENODATA @p final is true but @p buf carries no End-of-Body header.
+ * @retval -ENODATA A mandatory OBEX header is missing from @p buf: Name or
+ *         Length in the first request of a push operation, End-of-Body when
+ *         @p final is true.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
 int bt_opp_client_push(struct bt_opp_client *client, bool final, struct net_buf *buf);
@@ -418,16 +471,22 @@ int bt_opp_client_push(struct bt_opp_client *client, bool final, struct net_buf 
  * @brief Pull the server's default business card (OBEX GET).
  *
  * Sends an OBEX GET request for the server's Default Get Object (owner
- * business card). Per OPP Spec sections 4.3.2 and 5.6, the first request
- * of a pull operation:
+ * business card). Per OPP Spec sections 4.3.2 and 5.6 the first request of a
+ * pull operation identifies that object:
  * - The Type header (@ref BT_OBEX_HEADER_ID_TYPE) shall be set to
  *   @ref BT_OPP_TYPE_VCARD (case insensitive).
  * - The Name header (@ref BT_OBEX_HEADER_ID_NAME) shall be absent or empty.
  *
- * @note For the Default Get Object, OPP Spec Table 5.3 lists the Name header as
- *       Mandatory (M) while section 5.6 states that it is not used. The
- *       recommended practice for interoperability is to include an empty Name
- *       header (a two-byte UTF-16BE null terminator: 0x00 0x00) in @p buf.
+ * @note OPP Spec Tables 4.3 and 4.4 state that the Name header must not be
+ *       used, and IrOBEX 1.2 section 4.3 does not allow it on the inbox
+ *       connection either. IrOBEX 1.2 section 8.4 describes the request with
+ *       an empty Name header instead and treats that the same as no Name
+ *       header, and OPP Spec section 5.6 only refuses a non-empty one, so a
+ *       conforming Push Server treats both forms alike. The empty form is
+ *       added with `bt_obex_add_header_name(buf, 0, NULL)`, which per
+ *       IrOBEX 1.2 section 2.2.2 encodes a Name header with no value. The
+ *       Name header is mandatory to support in OPP Spec Table 5.3 like Length
+ *       and Body, which this request does not carry either.
  *
  * The @ref bt_opp_client_cb.pull() callback is called with each response.
  * @ref BT_OPP_RSP_CODE_NOT_FOUND is returned by the server when no default
@@ -439,13 +498,15 @@ int bt_opp_client_push(struct bt_opp_client *client, bool final, struct net_buf 
  *       of an error the caller retains the ownership of the buffer.
  *
  * @param client  Push Client instance.
- * @param buf     Buffer carrying OBEX headers for the first request (Type
- *                header required; empty Name header recommended for
- *                interoperability), or an empty buffer for a continuation
- *                request.
+ * @param buf     Buffer carrying the OBEX headers of the first request, or an
+ *                empty buffer for a continuation request.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
+ * @retval -EINVAL Invalid parameter, @p buf carries a header the profile
+ *         excludes, or @p buf does not address the Default Get Object: it names
+ *         an object or asks for another format.
+ * @retval -ENODATA The Type header is missing from the first request of a pull
+ *         operation.
  * @retval -ENOTSUP @ref bt_opp_client_cb.pull() is not provided.
  * @retval -ENOTCONN OBEX connection is not established.
  * @retval -errno Error code of the underlying OBEX layer on failure.
@@ -457,7 +518,9 @@ int bt_opp_client_pull(struct bt_opp_client *client, struct net_buf *buf);
  *
  * Sends an OBEX ABORT request to cancel a push or pull operation that is in
  * progress. The @ref bt_opp_client_cb.abort() callback is invoked when the
- * server responds.
+ * server answers with @ref BT_OPP_RSP_CODE_SUCCESS. On any other answer the
+ * stack closes the transport, which only
+ * @ref bt_opp_client_cb.transport_disconnected() reports.
  *
  * @note Buffer ownership is transferred to the stack in case of success, in case
  *       of an error the caller retains the ownership of the buffer.
@@ -466,8 +529,8 @@ int bt_opp_client_pull(struct bt_opp_client *client, struct net_buf *buf);
  * @param buf     Optional OBEX headers buffer, or NULL.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
- * @retval -ENOTSUP @ref bt_opp_client_cb.abort() is not provided.
+ * @retval -EINVAL Invalid parameter, @p buf carries a header the profile
+ *         excludes, or no operation is in progress.
  * @retval -ENOTCONN OBEX connection is not established.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
@@ -480,14 +543,25 @@ struct bt_opp_server;
  * @brief OPP Push Server callback operations structure.
  *
  * Defines the handlers invoked when the Push Server receives requests from a
- * Push Client. Every request a client may send without being solicited needs a
- * handler, so @ref bt_opp_server_cb.connect(),
- * @ref bt_opp_server_cb.disconnect(), @ref bt_opp_server_cb.push(),
- * @ref bt_opp_server_cb.pull() and @ref bt_opp_server_cb.abort() are mandatory
- * and are validated by @ref bt_opp_server_register. The stack never answers a
- * request on behalf of the application: each of these callbacks has to send its
- * response, which is also how a server that does not implement an operation
- * reports @ref BT_OPP_RSP_CODE_NOT_IMPL. The transport callbacks are optional.
+ * Push Client. Every callback is mandatory except
+ * @ref bt_opp_server_cb.transport_connected(), and @ref bt_opp_server_register
+ * validates that they are all set:
+ *
+ * - Per OPP Spec Table 5.1 the Push Server shall support the Connect,
+ *   Disconnect, Put, Get and Abort operations.
+ * - @ref bt_opp_server_cb.transport_disconnected() is the only signal that the
+ *   @ref bt_opp_server instance handed out by
+ *   @ref bt_opp_server_transport.accept() is free again.
+ *
+ * @ref bt_opp_server_cb.transport_connected() is optional because accept() has
+ * already reported the incoming connection.
+ *
+ * The stack itself answers a request that is invalid on its own terms, such as
+ * a push that does not name the object it carries or a pull that addresses
+ * something other than the Default Get Object. The corresponding callback is
+ * not invoked for those; see each callback for the response code the case gets.
+ * Every request that does reach a callback has to be answered by the
+ * application.
  *
  * The structure must remain valid and constant for the lifetime of the server.
  */
@@ -496,6 +570,8 @@ struct bt_opp_server_cb {
 	 * @brief Transport connected callback.
 	 *
 	 * Called when a new transport connection from a Push Client is accepted.
+	 * This callback is optional; @ref bt_opp_server_transport.accept() has
+	 * already reported the same connection.
 	 *
 	 * @param conn    ACL connection object.
 	 * @param server  OPP Push Server object.
@@ -506,6 +582,8 @@ struct bt_opp_server_cb {
 	 * @brief Transport disconnected callback.
 	 *
 	 * Called when the transport connection from a Push Client is closed.
+	 * The @ref bt_opp_server instance is no longer in use once this returns,
+	 * so this is where the application releases it.
 	 *
 	 * @param server  OPP Push Server object.
 	 */
@@ -514,11 +592,23 @@ struct bt_opp_server_cb {
 	/**
 	 * @brief OBEX connect request callback.
 	 *
-	 * Called when the Push Server receives an OBEX CONNECT request.
-	 * Per OPP Spec section 5.4, the Target header
-	 * (@ref BT_OBEX_HEADER_ID_TARGET) will not be present. The application
-	 * must call @ref bt_opp_server_connect to respond. This callback is
-	 * mandatory.
+	 * Called when the Push Server receives an OBEX CONNECT request. The
+	 * application must call @ref bt_opp_server_connect to respond.
+	 *
+	 * Per OPP Spec section 5.4 the Target header
+	 * (@ref BT_OBEX_HEADER_ID_TARGET) is not used, so a request that carries
+	 * one asks for a service this server does not provide. IrOBEX 1.2
+	 * section 4.6 encourages the server to accept such a request anyway and
+	 * to leave the decision to continue or abort with the client, so it is
+	 * reported here like any other. Accepting it is not possible though: the
+	 * OBEX layer requires a success response to a directed connect to carry
+	 * the Who and Connection ID headers, both of which OPP Spec Table 5.2
+	 * excludes, so answer it with an error response.
+	 *
+	 * The stack answers a connect request that carries a Connection ID
+	 * header with @ref BT_OPP_RSP_CODE_FORBIDDEN and does not invoke this
+	 * callback: per IrOBEX 1.2 section 2.2.11 the header does not make sense
+	 * in a connect request and is forbidden.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
@@ -537,7 +627,13 @@ struct bt_opp_server_cb {
 	 *
 	 * Called when the Push Server receives an OBEX DISCONNECT request.
 	 * The application must call @ref bt_opp_server_disconnect to respond.
-	 * This callback is mandatory.
+	 *
+	 * Per IrOBEX 1.2 section 3.3.2 a disconnect may not be refused, so the
+	 * application answers with @ref BT_OPP_RSP_CODE_SUCCESS. The only other
+	 * code that section allows is @ref BT_OPP_RSP_CODE_UNAVAIL, for a request
+	 * the application finds to hold invalid information. The stack itself
+	 * rejects a request that carries a Connection ID header, which OPP never
+	 * assigns, and does not invoke this callback.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
@@ -556,21 +652,47 @@ struct bt_opp_server_cb {
 	 * Type (@ref BT_OBEX_HEADER_ID_TYPE), Length
 	 * (@ref BT_OBEX_HEADER_ID_LEN) and Body (@ref BT_OBEX_HEADER_ID_BODY).
 	 * For multi-packet objects this callback is invoked for each PUT packet;
-	 * the End-of-Body header (@ref BT_OBEX_HEADER_ID_END_BODY) signals the
-	 * last packet.
+	 * @p final is set in the last one (IrOBEX 1.2 section 3.1). The
+	 * End-of-Body header (@ref BT_OBEX_HEADER_ID_END_BODY) carries the last
+	 * chunk of the object body (IrOBEX 1.2 section 2.2.9); the stack does not
+	 * check that it arrives in the packet with @p final set.
+	 *
+	 * The stack checks the request before invoking this callback and answers
+	 * it on its own when it is not a valid push, without invoking the
+	 * callback:
+	 *
+	 * - A push operation has to name its object. Per IrOBEX 1.2 section
+	 *   3.3.3.1 the Name header only has to precede the object body, so it
+	 *   may arrive in any request of the operation up to the one that starts
+	 *   the body. A request that carries body data before the name is
+	 *   answered with @ref BT_OPP_RSP_CODE_BAD_REQ, as is a Name header that
+	 *   is empty, not valid UTF-16BE or holds a path character (':', '/' or
+	 *   '\'), which IrOBEX 1.2 section 4.3 does not accept for an inbox
+	 *   object. The Length header is not enforced: section 2.2.4 makes it
+	 *   optional for a sender that does not know the size in advance.
+	 * - A push operation that carries no object body at all is a delete
+	 *   request per IrOBEX 1.2 section 3.3.3.6, and OPP has no delete
+	 *   feature (OPP Spec Table 4.1), so the last request of such an
+	 *   operation is answered with @ref BT_OPP_RSP_CODE_FORBIDDEN.
+	 * - A request carrying a Connection ID header, which OPP never assigns,
+	 *   is rejected.
+	 * - If an invalid request is received after a multi-packet push has
+	 *   started, the stack closes the transport after rejecting it. The
+	 *   @ref bt_opp_server_cb.transport_disconnected callback then signals
+	 *   the application to discard the partial object.
 	 *
 	 * The application must call @ref bt_opp_server_push to respond. If the
 	 * object format is not supported, respond with
 	 * @ref BT_OPP_RSP_CODE_UNSUPP_MEDIA_TYPE. If the object is too large,
-	 * respond with @ref BT_OPP_RSP_CODE_ENTITY_TOO_LARGE. This callback is
-	 * mandatory.
+	 * respond with @ref BT_OPP_RSP_CODE_ENTITY_TOO_LARGE.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
 	 *       copy any data it needs afterwards.
 	 *
 	 * @param server  OPP Push Server object.
-	 * @param final   True if this is the last PUT packet (End-of-Body present).
+	 * @param final   Final bit of the received PUT opcode: true in the last
+	 *                request of the operation.
 	 * @param buf     Request headers buffer.
 	 */
 	void (*push)(struct bt_opp_server *server, bool final, struct net_buf *buf);
@@ -579,35 +701,60 @@ struct bt_opp_server_cb {
 	 * @brief Business card pull (GET) request callback.
 	 *
 	 * Called when a GET request for the Default Get Object is received.
-	 * Per OPP Spec section 4.3.1, the Type header
+	 * Per OPP Spec sections 4.3.2 and 5.6, the Type header
 	 * (@ref BT_OBEX_HEADER_ID_TYPE) will be set to @ref BT_OPP_TYPE_VCARD
 	 * and the Name header (@ref BT_OBEX_HEADER_ID_NAME) will be absent or
-	 * empty. A GET request carrying a non-empty Name header does not address
-	 * the Default Get Object; the stack answers it with
-	 * @ref BT_OPP_RSP_CODE_FORBIDDEN and does not invoke this callback.
+	 * empty. The stack checks both and does not invoke this callback for a
+	 * request that addresses something else: a non-empty Name header is
+	 * answered with @ref BT_OPP_RSP_CODE_FORBIDDEN and another object format
+	 * with @ref BT_OPP_RSP_CODE_NOT_FOUND, which is what IrOBEX 1.2 section
+	 * 8.4 prescribes for a default object the server does not have. A
+	 * request carrying a Connection ID header, which OPP never assigns, is
+	 * rejected as well.
+	 *
+	 * An absent Type header is accepted and reported here: a continuation
+	 * request of a pull operation carries no headers at all, and per IrOBEX
+	 * 1.2 section 3.3.4 a server holding a single object may serve it to a
+	 * request that does not describe it.
+	 *
+	 * If an invalid request is received after a multi-packet pull has
+	 * started, the stack closes the transport after rejecting it. The
+	 * @ref bt_opp_server_cb.transport_disconnected callback then signals the
+	 * application to reset the partial pull state.
 	 *
 	 * The application must call @ref bt_opp_server_pull to respond. If no
-	 * default object exists, respond with @ref BT_OPP_RSP_CODE_NOT_FOUND; a
-	 * server that does not implement Business Card Pull at all responds with
-	 * @ref BT_OPP_RSP_CODE_NOT_IMPL. This callback is mandatory.
+	 * default object exists, respond with @ref BT_OPP_RSP_CODE_NOT_FOUND. That
+	 * includes a server that does not support Business Card Pull at all: OPP
+	 * Spec section 4.3 refers it to section 5.6, and NOT FOUND is the error code
+	 * the client is required to understand.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
 	 *       copy any data it needs afterwards.
 	 *
 	 * @param server  OPP Push Server object.
-	 * @param buf     Request headers buffer (Type header present).
+	 * @param final   Final bit of the received GET opcode. The client sets it
+	 *                on the last request packet of the request phase and on
+	 *                every continuation request after it (IrOBEX 1.2
+	 *                sections 3.1 and 3.3.4), so a request with @p final false
+	 *                is still part of the request phase and has to be answered
+	 *                with @ref BT_OPP_RSP_CODE_CONTINUE and no body: the object
+	 *                may only be sent once the whole request has been received.
+	 * @param buf     Request headers buffer. The first request of a pull
+	 *                operation carries the Type header; a continuation
+	 *                request carries no headers at all.
 	 */
-	void (*pull)(struct bt_opp_server *server, struct net_buf *buf);
+	void (*pull)(struct bt_opp_server *server, bool final, struct net_buf *buf);
 
 	/**
 	 * @brief Abort request callback.
 	 *
 	 * Called when an OBEX ABORT request is received from the Push Client.
-	 * The application must call @ref bt_opp_server_abort to respond, and has
-	 * to drop the object it was receiving, because the transfer the abort
-	 * cancels is tracked by the application and not by the stack. This
-	 * callback is mandatory.
+	 * The application must call @ref bt_opp_server_abort to respond. It also
+	 * has to drop the object it was receiving, or rewind the Default Get Object
+	 * it was sending so that the next pull starts from the beginning, because
+	 * the transfer the abort cancels is tracked by the application and not by
+	 * the stack.
 	 *
 	 * @note @p buf is owned by the stack and is only valid for the duration
 	 *       of this callback. The application must not unref it and has to
@@ -636,6 +783,19 @@ struct bt_opp_server_transport {
 	 * allocate and initialize a @ref bt_opp_server instance and pass it
 	 * back via @p opp_server. Call @ref bt_opp_server_register on the
 	 * instance before returning.
+	 *
+	 * @note Registering the instance is mandatory and is checked by an
+	 *       assertion rather than reported as an error: by the time this
+	 *       callback returns, the application has already allocated the
+	 *       instance, so rejecting the transport connection would leave the
+	 *       application and the profile out of sync and most likely leak the
+	 *       instance. Reject a connection by returning a negative error code
+	 *       without allocating an instance instead.
+	 *
+	 * @note An instance that served an earlier connection has to be released
+	 *       with @ref bt_opp_server_unregister, or zeroed, before it is
+	 *       registered again, otherwise @ref bt_opp_server_register reports
+	 *       -EALREADY.
 	 *
 	 * @param conn             ACL connection object.
 	 * @param transport_server This transport registration structure.
@@ -669,6 +829,12 @@ struct bt_opp_server {
 
 	/** @internal OPP OBEX connection state (atomic). */
 	atomic_t _state;
+
+	/** @internal Push operation state (atomic). */
+	atomic_t _push_state;
+
+	/** @internal Pull operation state (atomic). */
+	atomic_t _pull_state;
 };
 
 /**
@@ -689,7 +855,10 @@ struct bt_opp_server {
  *                the OPP module.
  *
  * @return Pointer to the allocated buffer with reserved headroom, or NULL if
- *         @p server is NULL or no buffer is available.
+ *         @p server is NULL or has not been handed out by
+ *         @ref bt_opp_server_transport.accept() yet. When the pool is empty the
+ *         call waits for a buffer to be freed, except when called from any work queue (including
+ *         the system work queue), and returns NULL instead.
  */
 struct net_buf *bt_opp_server_create_pdu(struct bt_opp_server *server, struct net_buf_pool *pool);
 
@@ -702,18 +871,19 @@ struct net_buf *bt_opp_server_create_pdu(struct bt_opp_server *server, struct ne
  * @ref bt_goep_transport_rfcomm_server.rfcomm is 0, a channel is auto-assigned
  * by RFCOMM.
  *
- * @note Per OPP Spec v1.1 section 3.1, a device that supports the Object
- *       Exchange feature must also set the Object Transfer service class bit in
- *       the Class of Device (CoD) before making the OPP server discoverable.
- *       Use @ref bt_br_set_discoverable after configuring the CoD via the HCI
- *       Write Class of Device command or the @kconfig{CONFIG_BT_COD} Kconfig
- *       option.
+ * @note Per OPP Spec v1.1 section 3.1, a Push Server entering Object Exchange
+ *       mode must ensure that the Object Transfer service class bit
+ *       (@ref BT_COD_MAJOR_SVC_CLASS_OBJECT_TRANSFER) is set in the Class of
+ *       Device (CoD) before it becomes discoverable. Set the CoD with
+ *       @ref bt_br_set_class_of_device or the @kconfig{CONFIG_BT_COD} Kconfig
+ *       option, then call @ref bt_br_set_discoverable.
  *
  * @param server  Transport registration structure, @ref bt_opp_server_transport.
  *
  * @retval 0 on success.
  * @retval -EINVAL Invalid parameter, or @ref bt_opp_server_transport.accept() is
  *         missing.
+ * @retval -EEXIST The transport is already registered.
  * @retval -errno Error code of the underlying transport on failure.
  */
 int bt_opp_server_transport_register(struct bt_opp_server_transport *server);
@@ -725,6 +895,12 @@ int bt_opp_server_transport_register(struct bt_opp_server_transport *server);
  * This must be called inside the @ref bt_opp_server_transport.accept() callback
  * before returning the instance.
  *
+ * The registration outlives the transport connection, so an instance that is to
+ * be reused for a later connection has to be released first, either by
+ * @ref bt_opp_server_unregister or by zeroing the whole structure. The natural
+ * place for that is the @ref bt_opp_server_cb.transport_disconnected()
+ * callback, which is where the instance becomes free again.
+ *
  * @param server  Push Server instance to register, @ref bt_opp_server.
  * @param cb      Callback operations structure, @ref bt_opp_server_cb. Must not
  *                be NULL and must provide every mandatory callback.
@@ -732,9 +908,29 @@ int bt_opp_server_transport_register(struct bt_opp_server_transport *server);
  * @retval 0 on success.
  * @retval -EINVAL Invalid parameter, or a mandatory callback is missing.
  * @retval -EINPROGRESS The instance is in use by an OBEX connection.
+ * @retval -EALREADY The instance is still registered from an earlier
+ *         connection and is left unchanged, see @ref bt_opp_server_unregister.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
 int bt_opp_server_register(struct bt_opp_server *server, const struct bt_opp_server_cb *cb);
+
+/**
+ * @brief Release a Push Server instance.
+ *
+ * Undoes @ref bt_opp_server_register, so that the instance can be handed back
+ * by @ref bt_opp_server_transport.accept() for a later connection. Call it once
+ * the instance is free, which the
+ * @ref bt_opp_server_cb.transport_disconnected() callback reports.
+ *
+ * @param server  Push Server instance to release, @ref bt_opp_server.
+ *
+ * @retval 0 on success.
+ * @retval -EINVAL Invalid parameter.
+ * @retval -EALREADY The instance is not registered.
+ * @retval -EINPROGRESS The instance is in use by an OBEX connection.
+ * @retval -errno Error code of the underlying OBEX layer on failure.
+ */
+int bt_opp_server_unregister(struct bt_opp_server *server);
 
 /**
  * @brief Send an OBEX CONNECT response from the Push Server.
@@ -752,39 +948,52 @@ int bt_opp_server_register(struct bt_opp_server *server, const struct bt_opp_ser
  * @param buf       Optional response headers buffer, or NULL.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
+ * @retval -EINVAL Invalid parameter, or @p buf carries a header the profile
+ *         excludes.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
 int bt_opp_server_connect(struct bt_opp_server *server, uint16_t mopl, uint8_t rsp_code,
-			  struct net_buf *buf);
+			      struct net_buf *buf);
 
 /**
  * @brief Send an OBEX DISCONNECT response from the Push Server.
  *
  * Responds to a disconnect request received via
- * @ref bt_opp_server_cb.disconnect(). The OBEX connection is torn down only if
- * @p rsp_code is @ref BT_OPP_RSP_CODE_SUCCESS; any other response code leaves it
- * established.
+ * @ref bt_opp_server_cb.disconnect(). With @ref BT_OPP_RSP_CODE_SUCCESS the
+ * OBEX connection is torn down.
+ *
+ * Per IrOBEX 1.2 section 3.3.2 a disconnect may not be refused. The only
+ * other code that section allows is @ref BT_OPP_RSP_CODE_UNAVAIL, for a
+ * request carrying invalid information. It leaves the OBEX connection of the
+ * server established; the client may take it as a refusal and close the
+ * transport, which @ref bt_opp_server_cb.transport_disconnected() reports.
+ * Any other @p rsp_code is rejected without being sent.
  *
  * @note Buffer ownership is transferred to the stack in case of success, in case
  *       of an error the caller retains the ownership of the buffer.
  *
  * @param server    Push Server instance.
- * @param rsp_code  Response code, @ref bt_opp_rsp_code.
+ * @param rsp_code  @ref BT_OPP_RSP_CODE_SUCCESS or @ref BT_OPP_RSP_CODE_UNAVAIL.
  * @param buf       Optional response headers buffer, or NULL.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
+ * @retval -EINVAL Invalid parameter, @p rsp_code is neither
+ *         @ref BT_OPP_RSP_CODE_SUCCESS nor @ref BT_OPP_RSP_CODE_UNAVAIL, or
+ *         @p buf carries a header the profile excludes.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
-int bt_opp_server_disconnect(struct bt_opp_server *server, uint8_t rsp_code, struct net_buf *buf);
+int bt_opp_server_disconnect(struct bt_opp_server *server, uint8_t rsp_code,
+				 struct net_buf *buf);
 
 /**
  * @brief Send an OBEX PUT response from the Push Server.
  *
  * Responds to a push request received via @ref bt_opp_server_cb.push().
- * Send @ref BT_OPP_RSP_CODE_CONTINUE to request the next body chunk, or
- * @ref BT_OPP_RSP_CODE_SUCCESS when the full object has been received.
+ * Per IrOBEX 1.2 section 3.3.3.2, answer a request without the final bit with
+ * @ref BT_OPP_RSP_CODE_CONTINUE to ask for the next packet, and the request
+ * with the final bit with @ref BT_OPP_RSP_CODE_SUCCESS once the object has
+ * been received. @ref BT_OPP_RSP_CODE_SUCCESS is refused for a request
+ * without the final bit.
  *
  * @note Buffer ownership is transferred to the stack in case of success, in case
  *       of an error the caller retains the ownership of the buffer.
@@ -794,7 +1003,8 @@ int bt_opp_server_disconnect(struct bt_opp_server *server, uint8_t rsp_code, str
  * @param buf       Optional response headers buffer, or NULL.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
+ * @retval -EINVAL Invalid parameter, or @p buf carries a header the profile
+ *         excludes.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
 int bt_opp_server_push(struct bt_opp_server *server, uint8_t rsp_code, struct net_buf *buf);
@@ -806,7 +1016,8 @@ int bt_opp_server_push(struct bt_opp_server *server, uint8_t rsp_code, struct ne
  * @ref bt_opp_server_cb.pull(). Send @ref BT_OPP_RSP_CODE_CONTINUE for each
  * intermediate body chunk and @ref BT_OPP_RSP_CODE_SUCCESS with the final
  * End-of-Body chunk. Respond with @ref BT_OPP_RSP_CODE_NOT_FOUND if no default
- * object is available.
+ * object is available, which is what both OPP Spec section 5.6 and IrOBEX 1.2
+ * section 8.4 require.
  *
  * @note Buffer ownership is transferred to the stack in case of success, in case
  *       of an error the caller retains the ownership of the buffer.
@@ -816,7 +1027,10 @@ int bt_opp_server_push(struct bt_opp_server *server, uint8_t rsp_code, struct ne
  * @param buf       Response headers buffer containing Body or End-of-Body, or NULL.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
+ * @retval -EINVAL Invalid parameter, or @p buf carries a header the profile
+ *         excludes.
+ * @retval -ENODATA @p rsp_code is @ref BT_OPP_RSP_CODE_SUCCESS but @p buf carries
+ *         no End-of-Body header.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
 int bt_opp_server_pull(struct bt_opp_server *server, uint8_t rsp_code, struct net_buf *buf);
@@ -826,16 +1040,22 @@ int bt_opp_server_pull(struct bt_opp_server *server, uint8_t rsp_code, struct ne
  *
  * Responds to an abort request received via @ref bt_opp_server_cb.abort().
  *
+ * Per IrOBEX 1.2 section 3.3.5 the response to an abort is
+ * @ref BT_OPP_RSP_CODE_SUCCESS, which tells the client that the server is
+ * resynchronized with it, and a client that receives anything else should
+ * disconnect. @p rsp_code therefore has to be @ref BT_OPP_RSP_CODE_SUCCESS.
+ *
  * @note Buffer ownership is transferred to the stack in case of success, in case
  *       of an error the caller retains the ownership of the buffer.
  *
  * @param server    Push Server instance.
- * @param rsp_code  Response code (typically @ref BT_OPP_RSP_CODE_SUCCESS),
- *                  @ref bt_opp_rsp_code.
+ * @param rsp_code  @ref BT_OPP_RSP_CODE_SUCCESS.
  * @param buf       Optional response headers buffer, or NULL.
  *
  * @retval 0 on success.
- * @retval -EINVAL Invalid parameter.
+ * @retval -EINVAL Invalid parameter, @p rsp_code is not
+ *         @ref BT_OPP_RSP_CODE_SUCCESS, or @p buf carries a header the profile
+ *         excludes.
  * @retval -errno Error code of the underlying OBEX layer on failure.
  */
 int bt_opp_server_abort(struct bt_opp_server *server, uint8_t rsp_code, struct net_buf *buf);
