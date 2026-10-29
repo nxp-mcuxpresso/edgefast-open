@@ -1,0 +1,22 @@
+/*!
+@page middleware_log Middleware Change Log
+
+@section edgefast_open_implementation EdgeFast Open Bluetooth Host Stack Implementation for MCUXpresso SDK
+
+  - 1.0.0
+    - **New Features**
+      - **Zephyr‑based Bluetooth Stack**  
+        EdgeFast Open now uses the **Zephyr Bluetooth Host stack** as its core.  
+        • Fully ported to run on **FreeRTOS**, providing a Zephyr‑like API for MCUXpresso SDK applications.  
+        • Bluetooth 5.3 compliant, supporting L2CAP, GAP, GATT, RFCOMM, SDP, SM, SPP, classic profiles and LE profiles, LE‑Audio, etc
+        • All Zephyr‑derived features (privacy mode, SMP pairing/bonding, data signing, GATT caching, service‑changed, data‑len update, whitelist, PHY update) are available out‑of‑the‑box.
+
+    - **Improvements**
+        • Unified Zephyr‑like API** – The stack now exposes the same header files and function signatures as the upstream Zephyr Bluetooth host, making it trivial to port existing Zephyr‑based code to MCUXpresso SDK.
+        • Better documentation & examples** – Updated the EdgeFast Open documentation (API reference, hardware rework guide, feature matrix) to reflect the Zephyr‑derived stack, and added a comprehensive set of example applications that demonstrate classic, LE, and LE‑Audio use‑cases.
+
+  - 0.1.0
+    - **Initial Release**
+      - First version of EdgeFast Open based on the Zephyr Bluetooth stack (mbedTLS 3.x) – provided the foundation for subsequent Zephyr‑stack and mbedTLS upgrades.
+
+*/
