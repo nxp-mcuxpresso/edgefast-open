@@ -146,6 +146,14 @@ define exported symbol EDGEFAST_BT_LITTLEFS_STORAGE_MAX_SECTORS   = LITTLEFS_REG
 define block RO                  with fixed order { readonly section .intvec, readonly };
 define block RW_CODE             { section .textrw };
 define block RW_DATA             { rw data };
+/* .noinit is split out of ZI and placed in DATA_region (m_data).
+ * The MAP MSE application exceeds available DTCM capacity due to large
+ * runtime buffer requirements. The .noinit section contains uninitialized
+ * buffers that do not require startup copy/zero operations, therefore it
+ * can be safely placed in m_dataext (SRAM0+SRAM1) to free DTCM space for
+ * .data and .bss sections and resolve linker RAM overflow.
+ */
+define block NOINIT              with alignment = 4 { section .noinit, section .noinit* };
 define block ZI                  { zi };
 define block QACCESS_CODE        { section CodeQuickAccess };
 define block QACCESS_DATA        { section DataQuickAccess };
@@ -347,7 +355,7 @@ place in DATA_region      { block CACHE_LINE_DATA_RW, block CACHE_LINE_DATA_ZI }
 place in CSTACK_region    { block CSTACK };
 place in NCACHE_region    { block NCACHE_VAR_INIT };
 place in NCACHE_region    { block NCACHE_VAR };
-place in DATAEXT_region   { };
+place in DATAEXT_region   { block NOINIT };
 
 if (isdefinedsymbol(__heap_noncacheable__)) {
   place at end of NCACHE_region { block HEAP };

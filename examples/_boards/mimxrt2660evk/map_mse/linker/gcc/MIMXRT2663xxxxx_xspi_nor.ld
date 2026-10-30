@@ -431,6 +431,12 @@ SECTIONS
     __bss_end__ = .;
   } > m_data
 
+/* The MAP MSE application exceeds available DTCM capacity due to large
+ * runtime buffer requirements. The .noinit section contains uninitialized
+ * buffers that do not require startup copy/zero operations, therefore it
+ * can be safely placed in m_dataext (SRAM0+SRAM1) to free DTCM space for
+ * .data and .bss sections and resolve linker RAM overflow.
+ */
   .noinit (NOLOAD) :
   {
     . = ALIGN(4);
@@ -439,7 +445,7 @@ SECTIONS
     *(.noinit*)
     . = ALIGN(4);
     __noinit_end__ = .;
-  } > m_data
+  } > m_dataext
 
   /* --------- Heap and Stack (both in dedicated MEMORY regions) ---------- */
   .heap (NOLOAD) :
