@@ -578,10 +578,9 @@ static void bt_ready(int err)
         return;
     }
 
-    if (IS_ENABLED(CONFIG_SETTINGS))
-    {
-        settings_load();
-    }
+#if (defined(CONFIG_BT_SETTINGS) && (CONFIG_BT_SETTINGS > 0))
+    settings_load();
+#endif /* CONFIG_BT_SETTINGS */
 
     PRINTF("Bluetooth initialized\r\n");
 
@@ -606,17 +605,18 @@ static void bt_ready(int err)
     err = bt_br_set_connectable(true, NULL);
     if (err != 0)
     {
-        PRINTF("Set connectable failed (err %d)\r\n", err);
+        PRINTF("BR/EDR set/rest connectable failed (err %d)\n", err);
+        return;
     }
 
     err = bt_br_set_discoverable(true, false);
     if (err != 0)
     {
-        PRINTF("Set discoverable failed (err %d)\r\n", err);
+        PRINTF("BR/EDR set discoverable failed (err %d)\n", err);
+        return;
     }
 
     PRINTF("HID Mouse Device ready, waiting for connections...\r\n");
-
 }
 
 void hid_device_mouse_task(void *pvParameters)
