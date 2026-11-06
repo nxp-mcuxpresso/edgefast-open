@@ -570,13 +570,13 @@ static struct bt_conn_cb conn_callbacks = {
     .security_changed = security_changed,
 };
 
-/* Registers everything the HID Device needs once the stack is up, then makes
- * the device connectable and discoverable. Returns 0 when the device is ready
- * to accept a HID Host.
- */
-static int hid_device_mouse_setup(void)
+static void bt_ready(int err)
 {
-    int err;
+
+    if (err < 0) {
+        PRINTF("Bluetooth init failed (err %d)\n", err);
+        return;
+    }
 
     if (IS_ENABLED(CONFIG_SETTINGS))
     {
@@ -589,40 +589,34 @@ static int hid_device_mouse_setup(void)
     if (err != 0)
     {
         PRINTF("Failed to register connection callbacks (err %d)\r\n", err);
-        return err;
     }
 
     err = bt_hid_device_register(&hid_cb);
     if (err != 0)
     {
         PRINTF("HID register failed (err %d)\r\n", err);
-        return err;
     }
 
     err = bt_sdp_register_service(&hid_rec);
     if (err != 0)
     {
         PRINTF("SDP register failed (err %d)\r\n", err);
-        return err;
     }
 
     err = bt_br_set_connectable(true, NULL);
     if (err != 0)
     {
         PRINTF("Set connectable failed (err %d)\r\n", err);
-        return err;
     }
 
     err = bt_br_set_discoverable(true, false);
     if (err != 0)
     {
         PRINTF("Set discoverable failed (err %d)\r\n", err);
-        return err;
     }
 
     PRINTF("HID Mouse Device ready, waiting for connections...\r\n");
 
-    return 0;
 }
 
 void hid_device_mouse_task(void *pvParameters)
@@ -633,17 +627,10 @@ void hid_device_mouse_task(void *pvParameters)
 
     PRINTF("Bluetooth HID Device Mouse demo\r\n");
 
-    err = bt_enable(NULL);
+    err = bt_enable(bt_ready);
     if (err != 0)
     {
         PRINTF("Bluetooth init failed (err %d)\r\n", err);
-        vTaskDelete(NULL);
-        return;
-    }
-
-    err = hid_device_mouse_setup();
-    if (err != 0)
-    {
         vTaskDelete(NULL);
         return;
     }
