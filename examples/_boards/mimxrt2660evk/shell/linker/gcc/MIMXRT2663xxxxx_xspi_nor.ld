@@ -437,7 +437,7 @@ SECTIONS
     *(.noinit*)
     . = ALIGN(4);
     __noinit_end__ = .;
-  } > m_data
+  } > m_dataext
 
   /* --------- Heap and Stack (both in dedicated MEMORY regions) ---------- */
   .heap (NOLOAD) :
