@@ -29,6 +29,12 @@ config SYSTEM_WORKQUEUE_PRIORITY
 	help
 	  Configure the priority level for the system workqueue used in Bluetooth stack processing
 
+config BT_RX_PRIO
+	int "BT Rx thread Priority"
+	default 9
+	help
+	  Configure the priority level for rx thread used in Bluetooth stack processing
+
 config PRINTK
 	bool "Bluetooth Printing Configuration"
 	default y
