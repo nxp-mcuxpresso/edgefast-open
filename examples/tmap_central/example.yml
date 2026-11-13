@@ -65,4 +65,6 @@ tmap_central:
     - -mdk@release
     - -mdk@hyperram_debug
     - -mdk@hyperram_release
-    mimxrt2660evk: []
+    mimxrt2660evk: 
+    - -mdk@xspi_nor_debug
+    - -mdk@xspi_nor_release

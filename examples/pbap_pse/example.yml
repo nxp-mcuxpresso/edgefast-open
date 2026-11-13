@@ -127,4 +127,6 @@ pbap_pse:
     - -iar@release
     - -mdk@debug
     - -mdk@release
-    mimxrt2660evk: []
+    mimxrt2660evk: 
+    - -mdk@xspi_nor_debug
+    - -mdk@xspi_nor_release
