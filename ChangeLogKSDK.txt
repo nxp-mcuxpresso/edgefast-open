@@ -3,6 +3,12 @@
 
 @section edgefast_open_implementation EdgeFast Open Bluetooth Host Stack Implementation for MCUXpresso SDK
 
+  - 1.1.0
+    - **New Features**
+      - Update Zephyr version to v4.5
+      - Added HID, OPP, FTP, BIP classic profiles support
+      - Added hid_device_mouse example
+
   - 1.0.0
     - **New Features**
       - **Zephyr‑based Bluetooth Stack**  
