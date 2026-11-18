@@ -1,19 +1,18 @@
+/*
+ * SPDX-FileCopyrightText: Copyright 2026 NXP
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /** @file
  * @brief Bluetooth FTP shell module
  *
  * Provide some Bluetooth shell commands that can be useful to applications.
- */
-/*
- * Copyright 2026 NXP
- *
- * SPDX-License-Identifier: Apache-2.0
  */
 
 #include <errno.h>
 #include <zephyr/types.h>
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/util.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include <zephyr/bluetooth/bluetooth.h>
@@ -131,20 +130,18 @@ static bool ftp_parse_headers_cb(struct bt_obex_hdr *hdr, void *user_data)
 	return true;
 }
 
-static int ftp_parse_headers(struct net_buf *buf)
+static void ftp_parse_headers(struct net_buf *buf)
 {
 	int err;
 
 	if (buf == NULL) {
-		return 0;
+		return;
 	}
 
 	err = bt_obex_header_parse(buf, ftp_parse_headers_cb, NULL);
 	if (err != 0) {
 		bt_shell_warn("Fail to parse FTP headers (err %d)", err);
 	}
-
-	return err;
 }
 
 static int parse_srm(const struct shell *sh, size_t argc, char *argv[], bool *enable_srm)
@@ -265,6 +262,7 @@ static struct ftp_client_instance ftp_client_instances[CONFIG_BT_MAX_CONN];
 static struct ftp_client_instance *ftp_client_alloc(void)
 {
 	uint8_t index;
+	struct ftp_client_instance *inst;
 
 	if (default_conn == NULL) {
 		bt_shell_warn("Not connected");
@@ -277,14 +275,16 @@ static struct ftp_client_instance *ftp_client_alloc(void)
 		return NULL;
 	}
 
-	if (ftp_client_instances[index].conn != NULL) {
+	inst = &ftp_client_instances[index];
+	if (inst->conn != NULL) {
 		bt_shell_warn("FTP client already connected");
 		return NULL;
 	}
 
-	ftp_client_instances[index].conn = bt_conn_ref(default_conn);
+	memset(&inst->conn, 0, sizeof(*inst) - offsetof(struct ftp_client_instance, conn));
+	inst->conn = bt_conn_ref(default_conn);
 
-	return &ftp_client_instances[index];
+	return inst;
 }
 
 static void ftp_client_free(struct bt_ftp_client *client)
@@ -386,7 +386,7 @@ static void ftp_client_connect(struct bt_ftp_client *client, uint8_t rsp_code, u
 			}
 
 			err = bt_obex_verify_auth_response((uint8_t *)inst->pwd, strlen(inst->pwd),
-							   inst->local_nonce, (uint8_t *)auth.data);
+							   inst->local_nonce, auth.data);
 			if (err != 0) {
 				bt_shell_error(
 					"Authentication failed: auth response verification failed");
@@ -480,6 +480,11 @@ static void ftp_client_push_file(struct bt_ftp_client *client, uint8_t rsp_code,
 	ftp_parse_headers(buf);
 
 	inst->rsp_code = rsp_code;
+
+	/* The upload has ended (completed or rejected); the next push starts from the beginning. */
+	if (rsp_code != BT_FTP_RSP_CODE_CONTINUE) {
+		inst->tx_cnt = 0;
+	}
 }
 
 static void ftp_client_pull_file(struct bt_ftp_client *client, uint8_t rsp_code,
@@ -494,7 +499,7 @@ static void ftp_client_pull_file(struct bt_ftp_client *client, uint8_t rsp_code,
 	inst->rsp_code = rsp_code;
 }
 
-static void ftp_client_delete(struct bt_ftp_client *client, uint8_t rsp_code, struct net_buf *buf)
+static void ftp_client_remove(struct bt_ftp_client *client, uint8_t rsp_code, struct net_buf *buf)
 {
 	bt_shell_print("FTP client %p delete rsp, rsp_code %s", client,
 		       bt_obex_rsp_code_to_str(rsp_code));
@@ -523,7 +528,7 @@ static void ftp_client_set_permission(struct bt_ftp_client *client, uint8_t rsp_
 	ftp_parse_headers(buf);
 }
 
-static struct bt_ftp_client_cb ftp_client_cb = {
+static const struct bt_ftp_client_cb ftp_client_cb = {
 	.rfcomm_connected = ftp_client_rfcomm_connected,
 	.rfcomm_disconnected = ftp_client_rfcomm_disconnected,
 	.l2cap_connected = ftp_client_l2cap_connected,
@@ -535,7 +540,7 @@ static struct bt_ftp_client_cb ftp_client_cb = {
 	.pull_folder_listing = ftp_client_pull_folder_listing,
 	.push_file = ftp_client_push_file,
 	.pull_file = ftp_client_pull_file,
-	.delete = ftp_client_delete,
+	.remove = ftp_client_remove,
 	.rename = ftp_client_rename,
 	.copy = ftp_client_copy,
 	.set_permission = ftp_client_set_permission,
@@ -662,8 +667,8 @@ static int cmd_client_connect(const struct shell *sh, size_t argc, char *argv[])
 		return -EINVAL;
 	}
 
-	/* If a password was given outside of the authentication flow, warn the
-	 * user but proceed (the password will be used for the local challenge).
+	/* The password is only used once the server has challenged us (PEER_AUTH_ENABLED).
+	 * Otherwise, warn the user, ignore it and connect without authentication.
 	 */
 	if (pwd != NULL && (inst->auth_state & PEER_AUTH_ENABLED) == 0) {
 		bt_shell_warn("[password] is ignored: authentication is not in progress");
@@ -791,7 +796,7 @@ static int ascii_to_unicode(const char *name, char *buf_out, uint16_t buf_size, 
 	uint16_t unicode_len = name_len * 2U + 2U;
 
 	if (unicode_len > buf_size) {
-		bt_shell_error("Name shall be less than %d chars", FTP_NAME_MAX_LEN);
+		bt_shell_error("Name shall be at most %u chars", (buf_size >> 1) - 1U);
 		return -ENOMEM;
 	}
 
@@ -856,11 +861,11 @@ static int cmd_client_set_folder(const struct shell *sh, size_t argc, char *argv
 
 	if (strcmp(path, "/") == 0) {
 		flags = BT_FTP_SET_FOLDER_FLAGS_ROOT;
-	} else if (strncmp(path, "..", 2) == 0) {
+	} else if (strcmp(path, "..") == 0) {
 		flags = BT_FTP_SET_FOLDER_FLAGS_UP;
 	} else {
 		flags = BT_FTP_SET_FOLDER_FLAGS_DOWN;
-		if (strncmp(path, "./", 2) == 0) {
+		if (strlen(path) >= 2 && memcmp(path, "./", 2) == 0) {
 			if (path[2] != '\0') {
 				name = &path[2];
 			} else {
@@ -885,10 +890,12 @@ static int cmd_client_set_folder(const struct shell *sh, size_t argc, char *argv
 		goto failed;
 	}
 
-	err = add_header_name(buf, name);
-	if (err != 0) {
-		shell_error(sh, "Fail to add name header (err %d)", err);
-		goto failed;
+	if (flags != BT_FTP_SET_FOLDER_FLAGS_UP) {
+		err = add_header_name(buf, name);
+		if (err != 0) {
+			shell_error(sh, "Fail to add name header (err %d)", err);
+			goto failed;
+		}
 	}
 
 	err = bt_ftp_client_set_folder(&inst->client, flags, buf);
@@ -980,7 +987,7 @@ static int cmd_client_pull_folder_listing(const struct shell *sh, size_t argc, c
 
 	/* Continuation packet - only add SRMP if needed */
 	if (inst->rsp_code == BT_OBEX_RSP_CODE_CONTINUE) {
-		err = add_header_srm_param(buf, enable_srmp);
+		err = add_header_srm_param(buf, inst->goep_v2 && enable_srmp);
 		if (err != 0) {
 			shell_error(sh, "Fail to add SRMP header (err %d)", err);
 			goto failed;
@@ -1001,7 +1008,7 @@ static int cmd_client_pull_folder_listing(const struct shell *sh, size_t argc, c
 		goto failed;
 	}
 
-	err = add_header_srm_param(buf, enable_srmp);
+	err = add_header_srm_param(buf, inst->goep_v2 && enable_srmp);
 	if (err != 0) {
 		shell_error(sh, "Fail to add SRMP header (err %d)", err);
 		goto failed;
@@ -1042,6 +1049,7 @@ static int cmd_client_push_file(const struct shell *sh, size_t argc, char *argv[
 	const char *body = FTP_FILE_BODY;
 	uint16_t body_len = sizeof(FTP_FILE_BODY) - 1;
 	uint16_t len = 0;
+	uint16_t old_tx_cnt;
 	bool final;
 
 	inst = ftp_client_find();
@@ -1091,16 +1099,23 @@ continue_req:
 
 	final = bt_obex_has_header(buf, BT_OBEX_HEADER_ID_END_BODY);
 
+	/*
+	 * Update the offset before sending: the response may be handled before the send returns,
+	 * and the push_file callback resets the offset once the upload has ended.
+	 */
+	old_tx_cnt = inst->tx_cnt;
+	if (final) {
+		inst->tx_cnt = 0U;
+	} else {
+		inst->tx_cnt += len;
+	}
+
 	err = bt_ftp_client_push_file(&inst->client, final, buf);
 	if (err == 0) {
-		if (!final) {
-			inst->tx_cnt += len;
-		} else {
-			inst->tx_cnt = 0;
-		}
 		return 0;
 	}
 
+	inst->tx_cnt = old_tx_cnt;
 	shell_error(sh, "Push file failed (err %d)", err);
 failed:
 	net_buf_unref(buf);
@@ -1132,7 +1147,7 @@ static int cmd_client_pull_file(const struct shell *sh, size_t argc, char *argv[
 
 	/* Continuation packet - only add SRMP if needed */
 	if (inst->rsp_code == BT_OBEX_RSP_CODE_CONTINUE) {
-		err = add_header_srm_param(buf, enable_srmp);
+		err = add_header_srm_param(buf, inst->goep_v2 && enable_srmp);
 		if (err != 0) {
 			shell_error(sh, "Fail to add SRMP header (err %d)", err);
 			goto failed;
@@ -1152,7 +1167,7 @@ static int cmd_client_pull_file(const struct shell *sh, size_t argc, char *argv[
 		goto failed;
 	}
 
-	err = add_header_srm_param(buf, enable_srmp);
+	err = add_header_srm_param(buf, inst->goep_v2 && enable_srmp);
 	if (err != 0) {
 		shell_error(sh, "Fail to add SRMP header (err %d)", err);
 		goto failed;
@@ -1206,7 +1221,7 @@ static int cmd_client_delete(const struct shell *sh, size_t argc, char *argv[])
 		goto failed;
 	}
 
-	err = bt_ftp_client_delete(&inst->client, true, buf);
+	err = bt_ftp_client_remove(&inst->client, buf);
 	if (err == 0) {
 		return 0;
 	}
@@ -1260,7 +1275,7 @@ static int cmd_client_rename(const struct shell *sh, size_t argc, char *argv[])
 		goto failed;
 	}
 
-	err = bt_ftp_client_rename(&inst->client, true, buf);
+	err = bt_ftp_client_rename(&inst->client, buf);
 	if (err == 0) {
 		return 0;
 	}
@@ -1314,7 +1329,7 @@ static int cmd_client_copy(const struct shell *sh, size_t argc, char *argv[])
 		goto failed;
 	}
 
-	err = bt_ftp_client_copy(&inst->client, true, buf);
+	err = bt_ftp_client_copy(&inst->client, buf);
 	if (err == 0) {
 		return 0;
 	}
@@ -1331,17 +1346,47 @@ static int cmd_client_set_permission(const struct shell *sh, size_t argc, char *
 	int err = 0;
 	struct ftp_client_instance *inst;
 	const char *name = argv[1];
-	uint32_t permission;
+	const char *perm_str;
+	uint8_t perm_val;
+	uint32_t permission = 0U;
 
 	inst = ftp_client_find();
 	if (inst == NULL) {
 		return -ENODEV;
 	}
 
-	permission = (uint32_t)shell_strtoul(argv[2], 16, &err);
-	if (err != 0) {
-		shell_error(sh, "Invalid permission %s", argv[2]);
-		return -ENOEXEC;
+	/* Parse three permission strings: User, Group, Other */
+	for (int i = 0; i < 3; i++) {
+		perm_val = 0U;
+		perm_str = argv[i + 2];
+
+		for (size_t j = 0; perm_str[j] != '\0'; j++) {
+			switch (perm_str[j]) {
+			case 'r':
+			case 'R':
+				perm_val |= BIT(0U); /* Read */
+				break;
+			case 'w':
+			case 'W':
+				perm_val |= BIT(1U); /* Write */
+				break;
+			case 'd':
+			case 'D':
+				perm_val |= BIT(2U); /* Delete */
+				break;
+			case 'm':
+			case 'M':
+				perm_val |= BIT(7U); /* Modify */
+				break;
+			default:
+				shell_error(sh, "Invalid permission character '%c' in %s",
+					    perm_str[j], perm_str);
+				return -ENOEXEC;
+			}
+		}
+
+		/* Combine into a 32-bit permission mask: User|Group|Other in high-order bytes */
+		permission |= perm_val << ((2U - i) * 8U);
 	}
 
 	buf = bt_ftp_client_create_pdu(&inst->client, &ftp_client_tx_pool);
@@ -1374,7 +1419,7 @@ static int cmd_client_set_permission(const struct shell *sh, size_t argc, char *
 		goto failed;
 	}
 
-	err = bt_ftp_client_set_permission(&inst->client, true, buf);
+	err = bt_ftp_client_set_permission(&inst->client, buf);
 	if (err == 0) {
 		return 0;
 	}
@@ -1406,6 +1451,7 @@ static struct ftp_server_instance ftp_server_instances[CONFIG_BT_MAX_CONN];
 static struct ftp_server_instance *ftp_server_alloc(struct bt_conn *conn)
 {
 	uint8_t index;
+	struct ftp_server_instance *inst;
 
 	if (conn == NULL) {
 		bt_shell_warn("conn is NULL");
@@ -1418,14 +1464,16 @@ static struct ftp_server_instance *ftp_server_alloc(struct bt_conn *conn)
 		return NULL;
 	}
 
-	if (ftp_server_instances[index].conn != NULL) {
+	inst = &ftp_server_instances[index];
+	if (inst->conn != NULL) {
 		bt_shell_warn("FTP server instance [%u] already in use", index);
 		return NULL;
 	}
 
-	ftp_server_instances[index].conn = bt_conn_ref(conn);
+	memset(&inst->conn, 0, sizeof(*inst) - offsetof(struct ftp_server_instance, conn));
+	inst->conn = bt_conn_ref(conn);
 
-	return &ftp_server_instances[index];
+	return inst;
 }
 
 static void ftp_server_free(struct bt_ftp_server *server)
@@ -1512,7 +1560,7 @@ static void ftp_server_connect(struct bt_ftp_server *server, uint8_t version, ui
 		}
 
 		err = bt_obex_verify_auth_response((uint8_t *)inst->pwd, strlen(inst->pwd),
-						   inst->local_nonce, (uint8_t *)auth.data);
+						   inst->local_nonce, auth.data);
 		if (err != 0) {
 			bt_shell_error("Authentication failed: auth response verification failed");
 			return;
@@ -1578,32 +1626,31 @@ static void ftp_server_pull_file(struct bt_ftp_server *server, bool final, struc
 	ftp_parse_headers(buf);
 }
 
-static void ftp_server_delete(struct bt_ftp_server *server, bool final, struct net_buf *buf)
+static void ftp_server_remove(struct bt_ftp_server *server, struct net_buf *buf)
 {
-	bt_shell_print("FTP server %p delete req, final %s", server, final ? "true" : "false");
+	bt_shell_print("FTP server %p delete req", server);
 	ftp_parse_headers(buf);
 }
 
-static void ftp_server_rename(struct bt_ftp_server *server, bool final, struct net_buf *buf)
+static void ftp_server_rename(struct bt_ftp_server *server, struct net_buf *buf)
 {
-	bt_shell_print("FTP server %p rename req, final %s", server, final ? "true" : "false");
+	bt_shell_print("FTP server %p rename req", server);
 	ftp_parse_headers(buf);
 }
 
-static void ftp_server_copy(struct bt_ftp_server *server, bool final, struct net_buf *buf)
+static void ftp_server_copy(struct bt_ftp_server *server, struct net_buf *buf)
 {
-	bt_shell_print("FTP server %p copy req, final %s", server, final ? "true" : "false");
+	bt_shell_print("FTP server %p copy req", server);
 	ftp_parse_headers(buf);
 }
 
-static void ftp_server_set_permission(struct bt_ftp_server *server, bool final, struct net_buf *buf)
+static void ftp_server_set_permission(struct bt_ftp_server *server, struct net_buf *buf)
 {
-	bt_shell_print("FTP server %p set_permission req, final %s", server,
-		       final ? "true" : "false");
+	bt_shell_print("FTP server %p set_permission req", server);
 	ftp_parse_headers(buf);
 }
 
-static struct bt_ftp_server_cb ftp_server_cb = {
+static const struct bt_ftp_server_cb ftp_server_cb = {
 	.rfcomm_connected = ftp_server_rfcomm_connected,
 	.rfcomm_disconnected = ftp_server_rfcomm_disconnected,
 	.l2cap_connected = ftp_server_l2cap_connected,
@@ -1615,11 +1662,13 @@ static struct bt_ftp_server_cb ftp_server_cb = {
 	.pull_folder_listing = ftp_server_pull_folder_listing,
 	.push_file = ftp_server_push_file,
 	.pull_file = ftp_server_pull_file,
-	.delete = ftp_server_delete,
+	.remove = ftp_server_remove,
 	.rename = ftp_server_rename,
 	.copy = ftp_server_copy,
 	.set_permission = ftp_server_set_permission,
 };
+
+static bool ftp_server_registered;
 
 /* RFCOMM server registration */
 static int ftp_server_rfcomm_accept(struct bt_conn *conn,
@@ -1627,6 +1676,11 @@ static int ftp_server_rfcomm_accept(struct bt_conn *conn,
 				    struct bt_ftp_server **ftp_server)
 {
 	struct ftp_server_instance *inst;
+
+	if (!ftp_server_registered) {
+		bt_shell_warn("FTP server is not registered, run \"ftp server register\"");
+		return -EACCES;
+	}
 
 	inst = ftp_server_alloc(conn);
 	if (inst == NULL) {
@@ -1648,6 +1702,11 @@ static int ftp_server_l2cap_accept(struct bt_conn *conn,
 				   struct bt_ftp_server **ftp_server)
 {
 	struct ftp_server_instance *inst;
+
+	if (!ftp_server_registered) {
+		bt_shell_warn("FTP server is not registered, run \"ftp server register\"");
+		return -EACCES;
+	}
 
 	inst = ftp_server_alloc(conn);
 	if (inst == NULL) {
@@ -1677,6 +1736,8 @@ static int cmd_server_register(const struct shell *sh, size_t argc, char *argv[]
 			return -ENOEXEC;
 		}
 	}
+
+	ftp_server_registered = true;
 	shell_print(sh, "FTP server(s) registered");
 
 	return 0;
@@ -1692,7 +1753,7 @@ static int cmd_server_rfcomm_register(const struct shell *sh, size_t argc, char 
 		return err;
 	}
 
-	shell_print(sh, "FTP RFCOMM server registered, channel %u",
+	shell_print(sh, "FTP RFCOMM server registered, channel 0x%02x",
 		    ftp_server_rfcomm.server.rfcomm.channel);
 	return 0;
 }
@@ -1791,7 +1852,12 @@ static int cmd_server_connect(const struct shell *sh, size_t argc, char *argv[])
 			shell_help(sh);
 			return SHELL_CMD_HELP_PRINTED;
 		}
-		rsp_code = (uint8_t)strtoul(argv[2], NULL, 16);
+		err = 0;
+		rsp_code = (uint8_t)shell_strtoul(argv[2], 16, &err);
+		if (err != 0) {
+			shell_error(sh, "Invalid rsp_code %s", argv[2]);
+			return -ENOEXEC;
+		}
 
 		if (rsp_code == BT_OBEX_RSP_CODE_UNAUTH) {
 			if (argc < 4) {
@@ -1884,6 +1950,7 @@ failed:
 static int parse_rsp_code(const struct shell *sh, size_t argc, char *argv[], uint8_t *rsp_code)
 {
 	const char *rsp;
+	int err = 0;
 
 	rsp = argv[1];
 	if (strcmp(rsp, "success") == 0) {
@@ -1894,7 +1961,11 @@ static int parse_rsp_code(const struct shell *sh, size_t argc, char *argv[], uin
 			shell_help(sh);
 			return SHELL_CMD_HELP_PRINTED;
 		}
-		*rsp_code = (uint8_t)strtoul(argv[2], NULL, 16);
+		*rsp_code = (uint8_t)shell_strtoul(argv[2], 16, &err);
+		if (err != 0) {
+			shell_error(sh, "Invalid rsp_code %s", argv[2]);
+			return -ENOEXEC;
+		}
 	} else {
 		shell_help(sh);
 		return SHELL_CMD_HELP_PRINTED;
@@ -1906,6 +1977,7 @@ static int parse_rsp_code(const struct shell *sh, size_t argc, char *argv[], uin
 static int parse_error_code(const struct shell *sh, size_t argc, char *argv[], uint8_t *rsp_code)
 {
 	const char *rsp;
+	int err = 0;
 
 	rsp = argv[1];
 	if (strcmp(rsp, "noerror") == 0) {
@@ -1916,7 +1988,11 @@ static int parse_error_code(const struct shell *sh, size_t argc, char *argv[], u
 			shell_help(sh);
 			return SHELL_CMD_HELP_PRINTED;
 		}
-		*rsp_code = (uint8_t)strtoul(argv[2], NULL, 16);
+		*rsp_code = (uint8_t)shell_strtoul(argv[2], 16, &err);
+		if (err != 0) {
+			shell_error(sh, "Invalid rsp_code %s", argv[2]);
+			return -ENOEXEC;
+		}
 	} else {
 		shell_help(sh);
 		return SHELL_CMD_HELP_PRINTED;
@@ -2025,6 +2101,7 @@ static int cmd_server_pull_folder_listing(const struct shell *sh, size_t argc, c
 	uint16_t body_len = sizeof(FTP_FOLDER_LISTING) - 1;
 	uint8_t rsp_code = BT_FTP_RSP_CODE_SUCCESS;
 	uint16_t len = 0;
+	uint16_t old_tx_cnt;
 
 	inst = ftp_server_find();
 	if (inst == NULL) {
@@ -2056,7 +2133,7 @@ static int cmd_server_pull_folder_listing(const struct shell *sh, size_t argc, c
 		goto failed;
 	}
 
-	err = add_header_srm_param(buf, enable_srmp);
+	err = add_header_srm_param(buf, inst->goep_v2 && enable_srmp);
 	if (err != 0) {
 		shell_error(sh, "Fail to add SRMP header (err %d)", err);
 		goto failed;
@@ -2074,16 +2151,20 @@ static int cmd_server_pull_folder_listing(const struct shell *sh, size_t argc, c
 	}
 
 error_rsp:
+	/* Update the offset before sending: after that, a disconnection may reset the instance. */
+	old_tx_cnt = inst->tx_cnt;
+	if (rsp_code == BT_FTP_RSP_CODE_CONTINUE) {
+		inst->tx_cnt += len;
+	} else {
+		inst->tx_cnt = 0U;
+	}
+
 	err = bt_ftp_server_pull_folder_listing(&inst->server, rsp_code, buf);
 	if (err == 0) {
-		if (rsp_code == BT_FTP_RSP_CODE_CONTINUE) {
-			inst->tx_cnt += len;
-		} else {
-			inst->tx_cnt = 0;
-		}
 		return 0;
 	}
 
+	inst->tx_cnt = old_tx_cnt;
 	shell_error(sh, "Pull folder listing response failed (err %d)", err);
 failed:
 	net_buf_unref(buf);
@@ -2128,7 +2209,7 @@ static int cmd_server_push_file(const struct shell *sh, size_t argc, char *argv[
 		goto failed;
 	}
 
-	err = add_header_srm_param(buf, enable_srmp);
+	err = add_header_srm_param(buf, inst->goep_v2 && enable_srmp);
 	if (err != 0) {
 		shell_error(sh, "Fail to add SRMP header (err %d)", err);
 		goto failed;
@@ -2161,6 +2242,7 @@ static int cmd_server_pull_file(const struct shell *sh, size_t argc, char *argv[
 	const char *body = FTP_FILE_BODY;
 	uint16_t body_len = sizeof(FTP_FILE_BODY) - 1;
 	uint16_t len = 0;
+	uint16_t old_tx_cnt;
 
 	inst = ftp_server_find();
 	if (inst == NULL) {
@@ -2192,7 +2274,7 @@ static int cmd_server_pull_file(const struct shell *sh, size_t argc, char *argv[
 		goto failed;
 	}
 
-	err = add_header_srm_param(buf, enable_srmp);
+	err = add_header_srm_param(buf, inst->goep_v2 && enable_srmp);
 	if (err != 0) {
 		shell_error(sh, "Fail to add SRMP header (err %d)", err);
 		goto failed;
@@ -2210,16 +2292,20 @@ static int cmd_server_pull_file(const struct shell *sh, size_t argc, char *argv[
 	}
 
 error_rsp:
+	/* Update the offset before sending: after that, a disconnection may reset the instance. */
+	old_tx_cnt = inst->tx_cnt;
+	if (rsp_code == BT_FTP_RSP_CODE_CONTINUE) {
+		inst->tx_cnt += len;
+	} else {
+		inst->tx_cnt = 0U;
+	}
+
 	err = bt_ftp_server_pull_file(&inst->server, rsp_code, buf);
 	if (err == 0) {
-		if (rsp_code == BT_FTP_RSP_CODE_CONTINUE) {
-			inst->tx_cnt += len;
-		} else {
-			inst->tx_cnt = 0;
-		}
 		return 0;
 	}
 
+	inst->tx_cnt = old_tx_cnt;
 	shell_error(sh, "Pull file response failed (err %d)", err);
 failed:
 	net_buf_unref(buf);
@@ -2242,7 +2328,7 @@ static int cmd_server_delete(const struct shell *sh, size_t argc, char *argv[])
 		return err;
 	}
 
-	err = bt_ftp_server_delete(&inst->server, rsp_code, NULL);
+	err = bt_ftp_server_remove(&inst->server, rsp_code, NULL);
 	if (err != 0) {
 		shell_error(sh, "Delete response failed (err %d)", err);
 	}
@@ -2359,11 +2445,8 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 	SHELL_CMD_ARG(rename, NULL, "<src_name> <dst_name>", cmd_client_rename, 3, 0),
 	SHELL_CMD_ARG(copy, NULL, "<src_name> <dst_name>", cmd_client_copy, 3, 0),
 	SHELL_CMD_ARG(set_permission, NULL,
-		      "<filename> <permission_mask>\n"
-		      "Permission mask format (octet): [User][Group][Other]\n"
-		      "Each octet: bit0=Read, bit1=Write, bit2=Delete, bit7=Modify\n"
-		      "Example: 0x070505 = rwx for user, rx for group/other",
-		      cmd_client_set_permission, 3, 0),
+		      "<filename> <User: [r][w][d][m]> <Group: [r][w][d][m]> <Other: [r][w][d][m]>",
+		      cmd_client_set_permission, 5, 0),
 	SHELL_SUBCMD_SET_END);
 #endif /* CONFIG_BT_FTP_CLIENT */
 
@@ -2375,7 +2458,9 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 	SHELL_CMD_ARG(rfcomm_disconnect, NULL, HELP_NONE, cmd_server_rfcomm_disconnect, 1, 0),
 	SHELL_CMD_ARG(l2cap_register, NULL, HELP_NONE, cmd_server_l2cap_register, 1, 0),
 	SHELL_CMD_ARG(l2cap_disconnect, NULL, HELP_NONE, cmd_server_l2cap_disconnect, 1, 0),
-	SHELL_CMD_ARG(connect, NULL, "<rsp: unauth, success, error> [rsp_code] [password]",
+	SHELL_CMD_ARG(connect, NULL,
+		      "<rsp: success | unauth <password> | error <rsp_code> [password]>\n"
+		      "[password] is required for error with rsp_code c1 (unauthorized)",
 		      cmd_server_connect, 2, 2),
 	SHELL_CMD_ARG(disconnect, NULL, RSP_HELP_1, cmd_server_disconnect, 2, 1),
 	SHELL_CMD_ARG(abort, NULL, RSP_HELP_1, cmd_server_abort, 2, 1),

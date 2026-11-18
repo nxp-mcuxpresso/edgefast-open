@@ -1,11 +1,12 @@
-/** @file
- *  @brief Bluetooth File Transfer Profile handling.
+/*
+ * SPDX-FileCopyrightText: Copyright 2026 NXP
+ * SPDX-License-Identifier: Apache-2.0
  */
 
-/*
- * Copyright 2026 NXP
- *
- * SPDX-License-Identifier: Apache-2.0
+/**
+ * @file
+ * @brief Bluetooth File Transfer Profile handling.
+ * @ingroup bt_ftp
  */
 
 #ifndef ZEPHYR_INCLUDE_BLUETOOTH_CLASSIC_FTP_H_
@@ -15,7 +16,7 @@
  * @brief File Transfer Profile (FTP)
  * @defgroup bt_ftp File Transfer Profile (FTP)
  * @since 4.6
- * @version 0.0.1
+ * @version 0.1.0
  * @ingroup bluetooth
  * @{
  */
@@ -116,7 +117,13 @@ struct bt_ftp_client_cb {
 	/** @brief RFCOMM transport disconnected callback.
 	 *
 	 *  Called when the underlying transport (RFCOMM) connection is closed.
-	 *  All pending operations are cancelled.
+	 *  All pending operations are cancelled. Also called when the connection attempt
+	 *  fails, possibly from within a failing @ref bt_ftp_client_rfcomm_connect call that
+	 *  then returns an error as well.
+	 *
+	 *  @note The transport still uses @p client until this callback has returned. Keep
+	 *        @p client valid until then, and do not free, zero or reconnect it from within
+	 *        this callback.
 	 *
 	 *  @param client FTP client object.
 	 */
@@ -135,7 +142,13 @@ struct bt_ftp_client_cb {
 	/** @brief L2CAP transport disconnected callback.
 	 *
 	 *  Called when the underlying transport (L2CAP) connection is closed.
-	 *  All pending operations are cancelled.
+	 *  All pending operations are cancelled. Also called when the connection attempt
+	 *  fails, possibly from within a failing @ref bt_ftp_client_l2cap_connect call that
+	 *  then returns an error as well.
+	 *
+	 *  @note The transport still uses @p client until this callback has returned. Keep
+	 *        @p client valid until then, and do not free, zero or reconnect it from within
+	 *        this callback.
 	 *
 	 *  @param client FTP client object.
 	 */
@@ -167,10 +180,11 @@ struct bt_ftp_client_cb {
 
 	/** @brief OBEX ABORT response callback.
 	 *
-	 *  Called when OBEX ABORT response is received.
+	 *  Called when a successful OBEX ABORT response is received. Any other
+	 *  response code disconnects the transport instead.
 	 *
 	 *  @param client   FTP client object.
-	 *  @param rsp_code Response code @ref bt_ftp_rsp_code.
+	 *  @param rsp_code Response code, always @ref BT_FTP_RSP_CODE_SUCCESS.
 	 *  @param buf      Buffer containing response headers.
 	 */
 	void (*abort)(struct bt_ftp_client *client, uint8_t rsp_code, struct net_buf *buf);
@@ -222,15 +236,16 @@ struct bt_ftp_client_cb {
 	 */
 	void (*pull_file)(struct bt_ftp_client *client, uint8_t rsp_code, struct net_buf *buf);
 
-	/** @brief Delete response callback.
+	/** @brief Remove response callback.
 	 *
-	 *  Called when Delete response is received.
+	 *  Called when the response to a remove request, which deletes a file or
+	 *  folder, is received.
 	 *
 	 *  @param client   FTP client object.
 	 *  @param rsp_code Response code @ref bt_ftp_rsp_code.
 	 *  @param buf      Buffer containing response headers.
 	 */
-	void (*delete)(struct bt_ftp_client *client, uint8_t rsp_code, struct net_buf *buf);
+	void (*remove)(struct bt_ftp_client *client, uint8_t rsp_code, struct net_buf *buf);
 
 	/** @brief Rename/Move response callback.
 	 *
@@ -273,19 +288,13 @@ struct bt_ftp_client {
 	/** @internal Callbacks (set via @ref bt_ftp_client_rfcomm_connect or @ref
 	 * bt_ftp_client_l2cap_connect).
 	 */
-	struct bt_ftp_client_cb *_cb;
+	const struct bt_ftp_client_cb *_cb;
 
 	/** @internal Underlying GOEP transport instances (v1 RFCOMM + v2 L2CAP). */
 	struct bt_goep_transport _goep_transport;
 
 	/** @internal GOEP session object. */
 	struct bt_goep _goep;
-
-	/** @internal Transport-layer connection state (atomic). */
-	atomic_t _transport_state;
-
-	/** @internal OBEX session state (atomic). */
-	atomic_t _state;
 
 	/** @internal Connection ID assigned by the server. */
 	uint32_t _conn_id;
@@ -306,21 +315,23 @@ struct bt_ftp_client {
  *  On success, the rfcomm_connected callback @ref bt_ftp_client_cb::rfcomm_connected will be
  *  called. The caller must then issue an OBEX CONNECT via @ref bt_ftp_client_connect.
  *
- *  @note The @p client object must be zeroed by the caller before this call.
+ *  @note @p cb must provide the rfcomm_connected, rfcomm_disconnected, connect,
+ *        disconnect, abort, set_folder and pull_folder_listing callbacks, and at least
+ *        one of push_file and pull_file; this is checked with an assertion.
  *
  *  @param conn    Bluetooth connection object.
  *  @param client  FTP client object, @ref bt_ftp_client.
  *  @param cb      Callback table, @ref bt_ftp_client_cb.
  *  @param channel RFCOMM server channel (from SDP discovery).
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying GOEP
+ *          RFCOMM transport layer, or one of the following error codes.
  *  @retval -EINVAL @p conn, @p client, or @p cb is NULL, or @p channel is 0.
  *  @retval -EINPROGRESS The client's transport is already connecting, connected, or
  *          disconnecting.
- *  @retval Other negative error codes from the underlying GOEP RFCOMM transport layer.
  */
 int bt_ftp_client_rfcomm_connect(struct bt_conn *conn, struct bt_ftp_client *client,
-				 struct bt_ftp_client_cb *cb, uint8_t channel);
+				 const struct bt_ftp_client_cb *cb, uint8_t channel);
 
 /** @brief Disconnect FTP client RFCOMM transport.
  *
@@ -330,10 +341,10 @@ int bt_ftp_client_rfcomm_connect(struct bt_conn *conn, struct bt_ftp_client *cli
  *
  *  @param client FTP client object, @ref bt_ftp_client.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying GOEP
+ *          RFCOMM transport layer, or one of the following error codes.
  *  @retval -EINVAL @p client is NULL.
  *  @retval -EINPROGRESS The client's transport is not currently connected.
- *  @retval Other negative error codes from the underlying GOEP RFCOMM transport layer.
  */
 int bt_ftp_client_rfcomm_disconnect(struct bt_ftp_client *client);
 
@@ -343,21 +354,23 @@ int bt_ftp_client_rfcomm_disconnect(struct bt_ftp_client *client);
  *  On success, the l2cap_connected callback @ref bt_ftp_client_cb::l2cap_connected will be
  *  called. The caller must then issue an OBEX CONNECT via @ref bt_ftp_client_connect.
  *
- *  @note The @p client object must be zeroed by the caller before this call.
+ *  @note @p cb must provide the l2cap_connected, l2cap_disconnected, connect,
+ *        disconnect, abort, set_folder and pull_folder_listing callbacks, and at least
+ *        one of push_file and pull_file; this is checked with an assertion.
  *
  *  @param conn   Bluetooth connection object.
  *  @param client FTP client object, @ref bt_ftp_client.
  *  @param cb     Callback table, @ref bt_ftp_client_cb.
  *  @param psm    L2CAP PSM (from SDP discovery).
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying GOEP
+ *          L2CAP transport layer, or one of the following error codes.
  *  @retval -EINVAL @p conn, @p client, or @p cb is NULL, or @p psm is 0.
  *  @retval -EINPROGRESS The client's transport is already connecting, connected, or
  *          disconnecting.
- *  @retval Other negative error codes from the underlying GOEP L2CAP transport layer.
  */
 int bt_ftp_client_l2cap_connect(struct bt_conn *conn, struct bt_ftp_client *client,
-				struct bt_ftp_client_cb *cb, uint16_t psm);
+				const struct bt_ftp_client_cb *cb, uint16_t psm);
 
 /** @brief Disconnect FTP client L2CAP transport.
  *
@@ -367,10 +380,10 @@ int bt_ftp_client_l2cap_connect(struct bt_conn *conn, struct bt_ftp_client *clie
  *
  *  @param client FTP client object, @ref bt_ftp_client.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying GOEP
+ *          L2CAP transport layer, or one of the following error codes.
  *  @retval -EINVAL @p client is NULL.
  *  @retval -EINPROGRESS The client's transport is not currently connected.
- *  @retval Other negative error codes from the underlying GOEP L2CAP transport layer.
  */
 int bt_ftp_client_l2cap_disconnect(struct bt_ftp_client *client);
 
@@ -382,18 +395,21 @@ int bt_ftp_client_l2cap_disconnect(struct bt_ftp_client *client);
  *  be called.
  *
  *  @param client FTP client object, @ref bt_ftp_client.
- *  @param buf    Buffer containing connect headers (target UUID, etc.).
- *                If NULL, a default connect request is sent.
+ *  @param buf    Buffer containing connect headers, or NULL. If @p buf is NULL or empty, a
+ *                TARGET header with the FTP service UUID is added. Otherwise @p buf must
+ *                contain a TARGET header with the FTP service UUID, as its first header
+ *                (IrOBEX 1.5, section 2.2.7).
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
  *  @retval -EINVAL @p client is NULL, the transport is not connected, the client is not in
  *          the disconnected OBEX state, or the TARGET header in @p buf is malformed or does
  *          not match the FTP service UUID.
- *  @retval -ENODATA The TARGET header in @p buf is present but empty.
+ *  @retval -ENODATA @p buf is not empty and has no TARGET header, or its TARGET header is
+ *          empty.
  *  @retval -ENOBUFS Buffer allocation failed when @p buf is NULL.
  *  @retval -ENOMEM @p buf has insufficient tailroom for the TARGET header.
- *  @retval Other negative error codes from the underlying OBEX layer.
  */
 int bt_ftp_client_connect(struct bt_ftp_client *client, struct net_buf *buf);
 
@@ -404,17 +420,19 @@ int bt_ftp_client_connect(struct bt_ftp_client *client, struct net_buf *buf);
  *  bt_ftp_client_cb::disconnect will be called.
  *
  *  @param client FTP client object, @ref bt_ftp_client.
- *  @param buf    Buffer containing disconnect headers (connection ID, etc.).
- *                If NULL, a default disconnect request is sent.
+ *  @param buf    Buffer containing disconnect headers, or NULL. If @p buf is NULL or empty, a
+ *                CONN_ID header is added. Otherwise @p buf must contain the CONN_ID header,
+ *                as its first header (IrOBEX 1.5, section 2.2.11).
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client is NULL, the client is not in the connected OBEX state, or the
- *          CONN_ID header in @p buf does not match the session's connection ID.
- *  @retval -ENODATA The CONN_ID header in @p buf is present but malformed.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL or the CONN_ID header in @p buf does not
+ *          match the session's connection ID.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
+ *  @retval -ENODATA @p buf is not empty and has no valid CONN_ID header.
  *  @retval -ENOBUFS Buffer allocation failed when @p buf is NULL.
  *  @retval -ENOMEM @p buf has insufficient tailroom for the CONN_ID header.
- *  @retval Other negative error codes from the underlying OBEX layer.
  */
 int bt_ftp_client_disconnect(struct bt_ftp_client *client, struct net_buf *buf);
 
@@ -425,17 +443,19 @@ int bt_ftp_client_disconnect(struct bt_ftp_client *client, struct net_buf *buf);
  *  called.
  *
  *  @param client FTP client object, @ref bt_ftp_client.
- *  @param buf    Buffer containing abort headers (connection ID, etc.).
- *                If NULL, a default abort request is sent.
+ *  @param buf    Buffer containing abort headers, or NULL. If @p buf is NULL or empty, a
+ *                CONN_ID header is added. Otherwise the CONN_ID header is optional (IrOBEX
+ *                1.5, section 2.2.11); if @p buf has one, it must be the first header.
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client is NULL, the client is not in the connected OBEX state, or the
- *          CONN_ID header in @p buf does not match the session's connection ID.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL or the CONN_ID header in @p buf does not
+ *          match the session's connection ID.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
  *  @retval -ENODATA The CONN_ID header in @p buf is present but malformed.
  *  @retval -ENOBUFS Buffer allocation failed when @p buf is NULL.
  *  @retval -ENOMEM @p buf has insufficient tailroom for the CONN_ID header.
- *  @retval Other negative error codes from the underlying OBEX layer.
  */
 int bt_ftp_client_abort(struct bt_ftp_client *client, struct net_buf *buf);
 
@@ -458,17 +478,22 @@ int bt_ftp_client_abort(struct bt_ftp_client *client, struct net_buf *buf);
  *                  header and makes it the current folder.
  *  @param buf    Buffer containing the folder name and headers. A Name header is required for
  *                every @p flags value except @ref BT_FTP_SET_FOLDER_FLAGS_UP. The connection
- *                ID header is added automatically when absent, and validated when present.
+ *                ID header is required as the first header and is validated. If @p buf is
+ *                NULL, a buffer with only the connection ID header is allocated.
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client is NULL, the client is not in the connected OBEX state, @p buf
- *          is missing the required Name header for @p flags, or the CONN_ID header in @p buf
- *          does not match the session's connection ID.
- *  @retval -ENODATA The CONN_ID header in @p buf is present but malformed.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL, @p flags is not a valid @ref bt_ftp_set_folder_flags
+ *          value, @p buf is missing the required Name header for @p flags, @p buf
+ *          contains a Name header while @p flags is @ref BT_FTP_SET_FOLDER_FLAGS_UP,
+ *          the Name header is empty while @p flags is @ref BT_FTP_SET_FOLDER_FLAGS_NEW,
+ *          or the CONN_ID header in @p buf does not match the session's connection ID.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
+ *  @retval -ENODATA The CONN_ID header is missing from @p buf or malformed.
  *  @retval -ENOBUFS Buffer allocation failed when @p buf is NULL.
- *  @retval -ENOMEM @p buf has insufficient tailroom for the CONN_ID header.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @retval -ENOMEM The buffer allocated when @p buf is NULL has insufficient tailroom for the
+ *          CONN_ID header.
  */
 int bt_ftp_client_set_folder(struct bt_ftp_client *client, uint8_t flags, struct net_buf *buf);
 
@@ -478,20 +503,24 @@ int bt_ftp_client_set_folder(struct bt_ftp_client *client, uint8_t flags, struct
  *  Once get folder listing response received, the pull_folder_listing callback @ref
  *  bt_ftp_client_cb::pull_folder_listing will be called (possibly multiple times).
  *
+ *  @note On a given OBEX connection, once this function has been called to start retrieving data,
+ *        the next request must not be sent until the previous invocation has returned.
+ *
  *  @param client FTP client object, @ref bt_ftp_client.
  *  @param final  True if this is the final packet, false if more data follows.
  *  @param buf    Buffer containing filter parameters and headers.
- *                Must include connection ID and type header for initial request.
+ *                The initial request must start with the connection ID header and include
+ *                the type header.
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client or @p buf is NULL, the client is not in the connected state,
- *          the CONN_ID header does not match the session's connection ID, the TYPE header
- *          does not equal @ref BT_FTP_FOLDER_LISTING_TYPE, or no pull_folder_listing
- *          callback is registered.
- *  @retval -ENODATA The CONN_ID or TYPE header is missing from @p buf.
- *  @retval -EBUSY A previous pull_folder_listing operation has not completed yet.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL, @p buf is NULL, the CONN_ID header does not
+ *          match the session's connection ID, or the TYPE header does not equal
+ *          @ref BT_FTP_FOLDER_LISTING_TYPE.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
+ *  @retval -ENODATA The CONN_ID or TYPE header is missing from the initial request.
+ *  @retval -EBUSY Another operation is still in progress.
  */
 int bt_ftp_client_pull_folder_listing(struct bt_ftp_client *client, bool final,
 				      struct net_buf *buf);
@@ -502,20 +531,27 @@ int bt_ftp_client_pull_folder_listing(struct bt_ftp_client *client, bool final,
  *  Once push file response received, the push_file callback @ref
  *  bt_ftp_client_cb::push_file will be called (possibly multiple times).
  *
+ *  @note On a given OBEX connection, once this function has been called to start uploading data,
+ *        the next request must not be sent until the previous invocation has returned.
+ *
  *  @param client FTP client object, @ref bt_ftp_client.
  *  @param final  True if this is the last packet, false if more data follows.
  *  @param buf    Buffer containing the Name and Body/End-Body headers and file data.
- *                Must include end-of-body header when final is true.
+ *                The initial request must start with the connection ID header and include
+ *                the Name header.
+ *                A non-final packet may carry headers only, with the body following in
+ *                later packets. Must include end-of-body header when final is true.
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client or @p buf is NULL, the client is not in the connected state,
- *          the CONN_ID header does not match the session's connection ID, the Name header
- *          is missing, no push_file callback is registered, the Body/End-of-Body header is
- *          missing, or the End-of-Body header is missing while @p final is true.
- *  @retval -ENODATA The CONN_ID header is missing from @p buf.
- *  @retval -EBUSY A previous push_file operation has not completed yet.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client or @p buf is NULL, the CONN_ID header does not
+ *          match the session's connection ID, the Name header is missing, no
+ *          push_file callback is registered, or the End-of-Body header is
+ *          missing while @p final is true.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
+ *  @retval -ENODATA The CONN_ID header is missing from the initial request.
+ *  @retval -EBUSY Another operation is still in progress.
  */
 int bt_ftp_client_push_file(struct bt_ftp_client *client, bool final, struct net_buf *buf);
 
@@ -525,44 +561,50 @@ int bt_ftp_client_push_file(struct bt_ftp_client *client, bool final, struct net
  *  Once get file response received, the pull_file callback @ref
  *  bt_ftp_client_cb::pull_file will be called (possibly multiple times).
  *
+ *  @note On a given OBEX connection, once this function has been called to start retrieving data,
+ *        the next request must not be sent until the previous invocation has returned.
+ *
  *  @param client FTP client object, @ref bt_ftp_client.
  *  @param final  True if this is the final packet, false if more data follows.
  *  @param buf    Buffer containing the Name header and optional headers.
- *                Must include connection ID and name header for initial request.
+ *                The initial request must start with the connection ID header and include
+ *                the Name header.
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client or @p buf is NULL, the client is not in the connected state,
- *          the CONN_ID header does not match the session's connection ID, the Name header
- *          is missing, or no pull_file callback is registered.
- *  @retval -ENODATA The CONN_ID header is missing from @p buf.
- *  @retval -EBUSY A previous pull_file operation has not completed yet.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL, @p buf is NULL, the CONN_ID header does not
+ *          match the session's connection ID, the Name header is missing, or no
+ *          pull_file callback is registered.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
+ *  @retval -ENODATA The CONN_ID header is missing from the initial request.
+ *  @retval -EBUSY Another operation is still in progress.
  */
 int bt_ftp_client_pull_file(struct bt_ftp_client *client, bool final, struct net_buf *buf);
 
-/** @brief Send a DELETE request to the FTP server.
+/** @brief Send a remove request to the FTP server.
  *
- *  Deletes the object identified by the Name header. This is implemented as
- *  a PUT with an empty body.
- *  Once delete response received, the delete callback @ref bt_ftp_client_cb::delete will be
- *  called.
+ *  Removes (deletes) the file or folder identified by the Name header. This is
+ *  implemented as a PUT without any Body or End-of-Body header.
+ *  Once remove response received, the remove callback @ref bt_ftp_client_cb::remove will
+ *  be called.
  *
  *  @param client FTP client object, @ref bt_ftp_client.
- *  @param final  True if this is the final packet, false if more data follows.
- *  @param buf    Buffer containing the Name header of the object to delete.
+ *  @param buf    Buffer starting with the connection ID header and containing the Name header
+ *                of the file or folder to remove.
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client or @p buf is NULL, the client is not in the connected state,
- *          the CONN_ID header does not match the session's connection ID, the Name header
- *          is missing, no delete callback is registered, or @p buf unexpectedly contains a
- *          Body/End-of-Body header.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL, @p buf is NULL, the CONN_ID header does not
+ *          match the session's connection ID, the Name header is missing, no remove
+ *          callback is registered, or @p buf unexpectedly contains a Body/End-of-Body
+ *          header.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
  *  @retval -ENODATA The CONN_ID header is missing from @p buf.
- *  @retval -EBUSY A previous delete operation has not completed yet.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @retval -EBUSY Another operation is still in progress.
  */
-int bt_ftp_client_delete(struct bt_ftp_client *client, bool final, struct net_buf *buf);
+int bt_ftp_client_remove(struct bt_ftp_client *client, struct net_buf *buf);
 
 /** @brief Send a RENAME/MOVE action request to the FTP server.
  *
@@ -571,21 +613,26 @@ int bt_ftp_client_delete(struct bt_ftp_client *client, bool final, struct net_bu
  *  Once rename response received, the rename callback @ref bt_ftp_client_cb::rename will be
  *  called.
  *
+ *  @note The ACTION operation is only allowed over the L2CAP transport (GOEP v2).
+ *
  *  @param client FTP client object, @ref bt_ftp_client.
- *  @param final  True if this is the final packet, false if more data follows.
  *  @param buf    Buffer containing the Name (source) and DestName (destination) headers.
+ *                The connection ID header must be the first header and the Action-ID header
+ *                the second (IrOBEX 1.5, section 2.2.20).
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client or @p buf is NULL, the client is not in the connected state,
- *          the CONN_ID header does not match the session's connection ID, the Name or
- *          DestName header is missing, the Action-ID header is not
- *          @c BT_OBEX_ACTION_MOVE_RENAME, or no rename callback is registered.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL, @p buf is NULL,
+ *          the CONN_ID header does not match the session's connection ID,
+ *          the Name or DestName header is missing, the Action-ID header is not
+ *           @c BT_OBEX_ACTION_MOVE_RENAME, or no rename callback is registered.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
  *  @retval -ENODATA The CONN_ID or Action-ID header is missing from @p buf.
- *  @retval -EBUSY A previous rename operation has not completed yet.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @retval -EBUSY Another operation is still in progress.
+ *  @retval -ENOTSUP The transport is RFCOMM.
  */
-int bt_ftp_client_rename(struct bt_ftp_client *client, bool final, struct net_buf *buf);
+int bt_ftp_client_rename(struct bt_ftp_client *client, struct net_buf *buf);
 
 /** @brief Send a COPY action request to the FTP server.
  *
@@ -593,21 +640,26 @@ int bt_ftp_client_rename(struct bt_ftp_client *client, bool final, struct net_bu
  *  DestName header.
  *  Once copy response received, the copy callback @ref bt_ftp_client_cb::copy will be called.
  *
+ *  @note The ACTION operation is only allowed over the L2CAP transport (GOEP v2).
+ *
  *  @param client FTP client object, @ref bt_ftp_client.
- *  @param final  True if this is the final packet, false if more data follows.
  *  @param buf    Buffer containing the Name (source) and DestName (destination) headers.
+ *                The connection ID header must be the first header and the Action-ID header
+ *                the second (IrOBEX 1.5, section 2.2.20).
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client or @p buf is NULL, the client is not in the connected state,
- *          the CONN_ID header does not match the session's connection ID, the Name or
- *          DestName header is missing, the Action-ID header is not @c BT_OBEX_ACTION_COPY,
- *          or no copy callback is registered.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL, @p buf is NULL,
+ *          the CONN_ID header does not match the session's connection ID,
+ *          the Name or DestName header is missing, the Action-ID header is not
+ *           @c BT_OBEX_ACTION_COPY, or no copy callback is registered.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
  *  @retval -ENODATA The CONN_ID or Action-ID header is missing from @p buf.
- *  @retval -EBUSY A previous copy operation has not completed yet.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @retval -EBUSY Another operation is still in progress.
+ *  @retval -ENOTSUP The transport is RFCOMM.
  */
-int bt_ftp_client_copy(struct bt_ftp_client *client, bool final, struct net_buf *buf);
+int bt_ftp_client_copy(struct bt_ftp_client *client, struct net_buf *buf);
 
 /** @brief Send a SET PERMISSIONS action request to the FTP server.
  *
@@ -615,29 +667,37 @@ int bt_ftp_client_copy(struct bt_ftp_client *client, bool final, struct net_buf 
  *  Once set_permission response received, the set_permission callback @ref
  *  bt_ftp_client_cb::set_permission will be called.
  *
+ *  @note The ACTION operation is only allowed over the L2CAP transport (GOEP v2).
+ *
  *  @param client FTP client object, @ref bt_ftp_client.
- *  @param final  True if this is the final packet, false if more data follows.
  *  @param buf    Buffer containing the Name header and the Permissions header.
+ *                The connection ID header must be the first header and the Action-ID header
+ *                the second (IrOBEX 1.5, section 2.2.20).
  *                If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p client or @p buf is NULL, the client is not in the connected state,
- *          the CONN_ID header does not match the session's connection ID, the Name or
- *          Permissions header is missing, the Action-ID header is not
- *          @c BT_OBEX_ACTION_SET_PERM, or no set_permission callback is registered.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p client is NULL, @p buf is NULL,
+ *          the CONN_ID header does not match the session's connection ID,
+ *          the Name or Permissions header is missing, the Action-ID header is not
+ *           @c BT_OBEX_ACTION_SET_PERM, or no set_permission callback is registered.
+ *  @retval -ENOTCONN The client is not in the connected OBEX state.
  *  @retval -ENODATA The CONN_ID or Action-ID header is missing from @p buf.
- *  @retval -EBUSY A previous set_permission operation has not completed yet.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @retval -EBUSY Another operation is still in progress.
+ *  @retval -ENOTSUP The transport is RFCOMM.
  */
-int bt_ftp_client_set_permission(struct bt_ftp_client *client, bool final, struct net_buf *buf);
+int bt_ftp_client_set_permission(struct bt_ftp_client *client, struct net_buf *buf);
 
 /** @brief Allocate a PDU buffer for an FTP client operation.
  *
- *  Allocates a buffer for building FTP request packets.
- *  The buffer is sized appropriately for the negotiated MTU.
+ *  Allocates a buffer for building FTP request packets. Only headroom for the OBEX and
+ *  transport headers is reserved; the data size is that of the buffers of @p pool.
+ *
+ *  Depending on the calling thread, the allocation may wait until a buffer is free. Must not
+ *  be called from an ISR.
  *
  *  @param client FTP client object, @ref bt_ftp_client.
- *  @param pool   Buffer pool to allocate from (NULL for default pool).
+ *  @param pool   Buffer pool to allocate from, or NULL for the default pool.
  *
  *  @return Allocated buffer, or NULL on allocation failure.
  */
@@ -655,6 +715,15 @@ struct net_buf *bt_ftp_client_create_pdu(struct bt_ftp_client *client, struct ne
  *
  *  The structure must remain valid and constant for the entire lifetime of
  *  the FTP server object.
+ *
+ *  The SETPATH flags and the headers passed to the request callbacks come from the remote
+ *  device. The FTP server checks the Connection Id header of SETPATH, PUT, GET and ACTION
+ *  requests and uses the Type and Action Id headers to select the callback. Of the other
+ *  headers, it only checks that the ones an operation requires are present, not their values.
+ *  The application must validate the names, paths, permissions and flags itself, and reject any
+ *  request it does not accept with an error response. FTP v1.3.1, section 2.3: "For security
+ *  reasons, Servers should reject attempts by a Client to browse files and folders above or
+ *  outside the root folder by returning an appropriate error response."
  */
 struct bt_ftp_server_cb {
 	/** @brief RFCOMM transport connected callback.
@@ -734,6 +803,20 @@ struct bt_ftp_server_cb {
 	 *  Called when the client sends a SetPath request. The server must
 	 *  reply via @ref bt_ftp_server_set_folder.
 	 *
+	 *  The requested folder is determined by @p flags together with the
+	 *  Name header in @p buf:
+	 *  - @ref BT_FTP_SET_FOLDER_FLAGS_ROOT with an empty Name header (length 0):
+	 *    the root folder.
+	 *  - @ref BT_FTP_SET_FOLDER_FLAGS_DOWN with a non-empty Name header: the named
+	 *    child folder of the current folder.
+	 *  - @ref BT_FTP_SET_FOLDER_FLAGS_UP with no Name header: the parent folder of
+	 *    the current folder.
+	 *  - @ref BT_FTP_SET_FOLDER_FLAGS_NEW with a non-empty Name header: a new folder
+	 *    with that name, created in the current folder.
+	 *
+	 *  @note @ref BT_FTP_SET_FOLDER_FLAGS_ROOT and @ref BT_FTP_SET_FOLDER_FLAGS_DOWN have
+	 *        the same value, so the length of the Name header is what distinguishes them.
+	 *
 	 *  @param server FTP server object.
 	 *  @param flags  Navigation flags, @ref bt_ftp_set_folder_flags.
 	 *  @param buf    Buffer containing request headers (e.g. Name).
@@ -755,7 +838,8 @@ struct bt_ftp_server_cb {
 	/** @brief Push file request callback.
 	 *
 	 *  Called when the client sends a PUT request to upload a file. May be
-	 *  called multiple times for a fragmented file upload.
+	 *  called multiple times for a fragmented file upload; non-final packets
+	 *  may carry headers only, with the body following in later packets.
 	 *  The server must reply via @ref bt_ftp_server_push_file.
 	 *
 	 *  @param server FTP server object.
@@ -776,49 +860,56 @@ struct bt_ftp_server_cb {
 	 */
 	void (*pull_file)(struct bt_ftp_server *server, bool final, struct net_buf *buf);
 
-	/** @brief Delete request callback.
+	/** @brief Remove request callback.
 	 *
-	 *  Called when the client sends a DELETE (PUT with empty body) request.
-	 *  The server must reply via @ref bt_ftp_server_delete.
+	 *  Called when the client sends a DELETE request (a final PUT with a
+	 *  Name header and without a Body/End-of-Body header). Remove is used to
+	 *  delete a file or folder.
+	 *  The server must reply via @ref bt_ftp_server_remove.
 	 *
 	 *  @param server FTP server object.
-	 *  @param final  True if this is the final packet from the client.
 	 *  @param buf    Buffer containing the Name header.
 	 */
-	void (*delete)(struct bt_ftp_server *server, bool final, struct net_buf *buf);
+	void (*remove)(struct bt_ftp_server *server, struct net_buf *buf);
 
 	/** @brief Rename/Move action request callback.
 	 *
 	 *  Called when the client sends a rename ACTION request. The server
 	 *  must reply via @ref bt_ftp_server_rename.
 	 *
+	 *  @note Only called on the L2CAP transport. An ACTION request received over
+	 *        RFCOMM is rejected with @ref BT_FTP_RSP_CODE_NOT_IMPL.
+	 *
 	 *  @param server FTP server object.
-	 *  @param final  True if this is the final packet from the client.
 	 *  @param buf    Buffer containing the Name and DestName headers.
 	 */
-	void (*rename)(struct bt_ftp_server *server, bool final, struct net_buf *buf);
+	void (*rename)(struct bt_ftp_server *server, struct net_buf *buf);
 
 	/** @brief Copy action request callback.
 	 *
 	 *  Called when the client sends a copy ACTION request. The server must
 	 *  reply via @ref bt_ftp_server_copy.
 	 *
+	 *  @note Only called on the L2CAP transport. An ACTION request received over
+	 *        RFCOMM is rejected with @ref BT_FTP_RSP_CODE_NOT_IMPL.
+	 *
 	 *  @param server FTP server object.
-	 *  @param final  True if this is the final packet from the client.
 	 *  @param buf    Buffer containing the Name and DestName headers.
 	 */
-	void (*copy)(struct bt_ftp_server *server, bool final, struct net_buf *buf);
+	void (*copy)(struct bt_ftp_server *server, struct net_buf *buf);
 
 	/** @brief Set permission action request callback.
 	 *
 	 *  Called when the client sends a set-permissions ACTION request. The
 	 *  server must reply via @ref bt_ftp_server_set_permission.
 	 *
+	 *  @note Only called on the L2CAP transport. An ACTION request received over
+	 *        RFCOMM is rejected with @ref BT_FTP_RSP_CODE_NOT_IMPL.
+	 *
 	 *  @param server FTP server object.
-	 *  @param final  True if this is the final packet from the client.
 	 *  @param buf    Buffer containing the Name and Permissions headers.
 	 */
-	void (*set_permission)(struct bt_ftp_server *server, bool final, struct net_buf *buf);
+	void (*set_permission)(struct bt_ftp_server *server, struct net_buf *buf);
 };
 
 /** @brief FTP server structure.
@@ -828,19 +919,13 @@ struct bt_ftp_server_cb {
  */
 struct bt_ftp_server {
 	/** @internal Callbacks (set via @ref bt_ftp_server_register). */
-	struct bt_ftp_server_cb *_cb;
+	const struct bt_ftp_server_cb *_cb;
 
 	/** @internal Underlying GOEP transport instances (v1 RFCOMM + v2 L2CAP). */
 	struct bt_goep_transport _goep_transport;
 
 	/** @internal GOEP session object. */
 	struct bt_goep _goep;
-
-	/** @internal Transport-layer connection state (atomic). */
-	atomic_t _transport_state;
-
-	/** @internal OBEX session state (atomic). */
-	atomic_t _state;
 
 	/** @internal Connection ID assigned to this session. */
 	uint32_t _conn_id;
@@ -850,7 +935,9 @@ struct bt_ftp_server {
 
 	/** @internal Pending request callback for the current multi-packet operation.
 	 *
-	 *  Set when the first packet of a PUT/GET/ACTION operation is received.
+	 *  Set when the first packet of a push file (PUT) or pull folder listing /
+	 *  pull file (GET) operation is received. Single-packet operations (delete,
+	 *  rename, copy and set permission) are dispatched directly and do not use it.
 	 *  Cleared when the server sends a final response (non-CONTINUE) or an
 	 *  error response to that operation.
 	 */
@@ -868,11 +955,13 @@ struct bt_ftp_server_rfcomm {
 	/** @brief Accept connection callback.
 	 *
 	 *  Called for each new incoming RFCOMM connection. The application must
-	 *  allocate and initialize an @ref bt_ftp_server instance and return it
-	 *  through @p ftp_server. The callback must be registered through
-	 *  bt_ftp_server_register() before accept() returns. The same @ref
-	 *  bt_ftp_server instance must not be reused until the transport has been
-	 *  fully disconnected.
+	 *  return through @p ftp_server an @ref bt_ftp_server instance that has been
+	 *  registered through bt_ftp_server_register() before accept() returns; this is
+	 *  checked with an assertion. An instance stays registered after its transport has
+	 *  disconnected and can be returned again for a later connection: do not zero it or
+	 *  call bt_ftp_server_register() for it again (that returns @c -EALREADY). The
+	 *  returned instance must not be in use (its transport has not fully disconnected);
+	 *  this is checked with an assertion.
 	 *
 	 *  @param conn              Bluetooth connection object.
 	 *  @param ftp_server_rfcomm The server registration structure.
@@ -892,12 +981,13 @@ struct bt_ftp_server_l2cap {
 	/** @brief Accept connection callback.
 	 *
 	 *  Called for each new incoming L2CAP connection. The application must
-	 *  allocate and initialize an @ref bt_ftp_server instance and return it
-	 *  through @p ftp_server. The callback must be registered through
-	 *  bt_ftp_server_register() before accept() returns. The same @ref
-	 *  bt_ftp_server instance must not be reused until the transport has been
-	 *  fully disconnected.
-	 *
+	 *  return through @p ftp_server an @ref bt_ftp_server instance that has been
+	 *  registered through bt_ftp_server_register() before accept() returns; this is
+	 *  checked with an assertion. An instance stays registered after its transport has
+	 *  disconnected and can be returned again for a later connection: do not zero it or
+	 *  call bt_ftp_server_register() for it again (that returns @c -EALREADY). The
+	 *  returned instance must not be in use (its transport has not fully disconnected);
+	 *  this is checked with an assertion.
 	 *  @param conn             Bluetooth connection object.
 	 *  @param ftp_server_l2cap The server registration structure.
 	 *  @param ftp_server       Output pointer for the allocated server instance.
@@ -913,20 +1003,25 @@ struct bt_ftp_server_l2cap {
  *  Associates a callback table with the server object and registers it with
  *  the underlying OBEX server.
  *
- *  @note The @p server object must either be zero-initialized by the caller
- *        before this call or have no active transport connection. If the
- *        server instance is still in use, this function returns @c -EBUSY
- *        rather than overwriting its active state.
+ *  @note The @p server object must be zero-initialized by the caller before
+ *        this call. Each server instance can only be registered once; if it
+ *        is already registered, this function returns @c -EALREADY rather
+ *        than overwriting its state.
+ *
+ *  @note @p cb must provide the rfcomm_connected, rfcomm_disconnected, l2cap_connected,
+ *        l2cap_disconnected, connect, disconnect, abort, set_folder and
+ *        pull_folder_listing callbacks, and at least one of push_file and pull_file;
+ *        this is checked with an assertion.
  *
  *  @param server FTP server object, @ref bt_ftp_server.
  *  @param cb     Callback table, @ref bt_ftp_server_cb.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
  *  @retval -EINVAL @p server or @p cb is NULL.
- *  @retval -EBUSY @p server is already registered and in use.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @retval -EALREADY @p server is already registered.
  */
-int bt_ftp_server_register(struct bt_ftp_server *server, struct bt_ftp_server_cb *cb);
+int bt_ftp_server_register(struct bt_ftp_server *server, const struct bt_ftp_server_cb *cb);
 
 /** @brief Register an FTP RFCOMM server.
  *
@@ -934,17 +1029,19 @@ int bt_ftp_server_register(struct bt_ftp_server *server, struct bt_ftp_server_cb
  *  stored in @ref bt_rfcomm_server::channel of @ref bt_ftp_server_rfcomm::server and is
  *  advertised via SDP.
  *
+ *  @ref bt_ftp_server_l2cap_register must also be called, before or after this function. The
+ *  SDP record is registered once both the RFCOMM and the L2CAP servers have been registered.
+ *
  *  @note This function can only be called once per application; only a
  *        single listening RFCOMM channel is tracked for SDP registration.
  *        A second call returns @c -EALREADY.
  *
  *  @param server RFCOMM server registration structure, @ref bt_ftp_server_rfcomm.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying GOEP
+ *          RFCOMM transport layer or SDP registration, or one of the following error codes.
  *  @retval -EINVAL @p server or @c server->accept is NULL.
  *  @retval -EALREADY An RFCOMM server is already registered.
- *  @retval Other negative error codes from the underlying GOEP RFCOMM transport layer or
- *          SDP registration.
  */
 int bt_ftp_server_rfcomm_register(struct bt_ftp_server_rfcomm *server);
 
@@ -954,17 +1051,19 @@ int bt_ftp_server_rfcomm_register(struct bt_ftp_server_rfcomm *server);
  *  stored in @ref bt_l2cap_server::psm of @ref bt_ftp_server_l2cap::server and is
  *  advertised via SDP.
  *
+ *  @ref bt_ftp_server_rfcomm_register must also be called, before or after this function. The
+ *  SDP record is registered once both the RFCOMM and the L2CAP servers have been registered.
+ *
  *  @note This function can only be called once per application; only a
  *        single listening L2CAP PSM is tracked for SDP registration.
  *        A second call returns @c -EALREADY.
  *
  *  @param server L2CAP server registration structure, @ref bt_ftp_server_l2cap.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying GOEP
+ *          L2CAP transport layer or SDP registration, or one of the following error codes.
  *  @retval -EINVAL @p server or @c server->accept is NULL.
  *  @retval -EALREADY An L2CAP server is already registered.
- *  @retval Other negative error codes from the underlying GOEP L2CAP transport layer or
- *          SDP registration.
  */
 int bt_ftp_server_l2cap_register(struct bt_ftp_server_l2cap *server);
 
@@ -976,10 +1075,10 @@ int bt_ftp_server_l2cap_register(struct bt_ftp_server_l2cap *server);
  *
  *  @param server FTP server object, @ref bt_ftp_server.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying GOEP
+ *          RFCOMM transport layer, or one of the following error codes.
  *  @retval -EINVAL @p server is NULL.
  *  @retval -EINPROGRESS The server's transport is not currently connected.
- *  @retval Other negative error codes from the underlying GOEP RFCOMM transport layer.
  */
 int bt_ftp_server_rfcomm_disconnect(struct bt_ftp_server *server);
 
@@ -991,10 +1090,10 @@ int bt_ftp_server_rfcomm_disconnect(struct bt_ftp_server *server);
  *
  *  @param server FTP server object, @ref bt_ftp_server.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying GOEP
+ *          L2CAP transport layer, or one of the following error codes.
  *  @retval -EINVAL @p server is NULL.
  *  @retval -EINPROGRESS The server's transport is not currently connected.
- *  @retval Other negative error codes from the underlying GOEP L2CAP transport layer.
  */
 int bt_ftp_server_l2cap_disconnect(struct bt_ftp_server *server);
 
@@ -1008,14 +1107,15 @@ int bt_ftp_server_l2cap_disconnect(struct bt_ftp_server *server);
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
  *  @retval -EINVAL @p server is NULL, the server is not in the connecting OBEX state, the
- *          CONN_ID header in @p buf does not match the session's connection ID, or the WHO
- *          header in @p buf is malformed or does not match the FTP service UUID.
+ *          CONN_ID header in @p buf does not match the session's connection ID, the WHO
+ *          header in @p buf is malformed or does not match the FTP service UUID, or
+ *          @p rsp_code is @ref BT_FTP_RSP_CODE_CONTINUE.
  *  @retval -ENODATA The CONN_ID or WHO header in @p buf is present but empty or malformed.
  *  @retval -ENOBUFS Buffer allocation failed when @p buf is NULL.
  *  @retval -ENOMEM @p buf has insufficient tailroom for the CONN_ID or WHO header.
- *  @retval Other negative error codes from the underlying OBEX layer.
  */
 int bt_ftp_server_connect(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
@@ -1029,9 +1129,10 @@ int bt_ftp_server_connect(struct bt_ftp_server *server, uint8_t rsp_code, struct
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL or the server is not in the disconnecting OBEX state.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL, the server is not in the disconnecting OBEX state, or
+ *          @p rsp_code is @ref BT_FTP_RSP_CODE_CONTINUE.
  */
 int bt_ftp_server_disconnect(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
@@ -1045,9 +1146,10 @@ int bt_ftp_server_disconnect(struct bt_ftp_server *server, uint8_t rsp_code, str
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL or the server is not in the connected OBEX state.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL or no ABORT request is pending.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
 int bt_ftp_server_abort(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
@@ -1061,9 +1163,10 @@ int bt_ftp_server_abort(struct bt_ftp_server *server, uint8_t rsp_code, struct n
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL or the server is not in the connected OBEX state.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL or no SetPath request is pending.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
 int bt_ftp_server_set_folder(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
@@ -1079,10 +1182,11 @@ int bt_ftp_server_set_folder(struct bt_ftp_server *server, uint8_t rsp_code, str
  *  @param buf      Buffer containing the folder listing data and headers.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL, the server is not in the connected OBEX state, or no
- *          pull_folder_listing operation is pending.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL, no pull_folder_listing operation is pending, or @p rsp_code
+ *          is @ref BT_FTP_RSP_CODE_SUCCESS before the final request packet has been received.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
 int bt_ftp_server_pull_folder_listing(struct bt_ftp_server *server, uint8_t rsp_code,
 				      struct net_buf *buf);
@@ -1099,10 +1203,11 @@ int bt_ftp_server_pull_folder_listing(struct bt_ftp_server *server, uint8_t rsp_
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL, the server is not in the connected OBEX state, or no
- *          push_file operation is pending.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL, no push_file operation is pending, or @p rsp_code
+ *          is @ref BT_FTP_RSP_CODE_SUCCESS before the final request packet has been received.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
 int bt_ftp_server_push_file(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
@@ -1118,29 +1223,30 @@ int bt_ftp_server_push_file(struct bt_ftp_server *server, uint8_t rsp_code, stru
  *  @param buf      Buffer containing the file data and headers.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL, the server is not in the connected OBEX state, or no
- *          pull_file operation is pending.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL, no pull_file operation is pending, or @p rsp_code
+ *          is @ref BT_FTP_RSP_CODE_SUCCESS before the final request packet has been received.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
 int bt_ftp_server_pull_file(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
-/** @brief Send a delete response from the FTP server.
+/** @brief Send a remove response from the FTP server.
  *
- *  Responds to a DELETE request from the remote FTP client.
- *  Called from the delete callback @ref bt_ftp_server_cb::delete.
+ *  Responds to a remove (DELETE) request from the remote FTP client.
+ *  Called from the remove callback @ref bt_ftp_server_cb::remove.
  *
  *  @param server   FTP server object.
  *  @param rsp_code Response code, @ref bt_ftp_rsp_code.
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL, the server is not in the connected OBEX state, or no
- *          delete operation is pending.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL or no remove operation is pending.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
-int bt_ftp_server_delete(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
+int bt_ftp_server_remove(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
 /** @brief Send a rename/move response from the FTP server.
  *
@@ -1152,10 +1258,10 @@ int bt_ftp_server_delete(struct bt_ftp_server *server, uint8_t rsp_code, struct 
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL, the server is not in the connected OBEX state, or no
- *          rename operation is pending.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL or no rename operation is pending.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
 int bt_ftp_server_rename(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
@@ -1169,10 +1275,10 @@ int bt_ftp_server_rename(struct bt_ftp_server *server, uint8_t rsp_code, struct 
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL, the server is not in the connected OBEX state, or no
- *          copy operation is pending.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL or no copy operation is pending.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
 int bt_ftp_server_copy(struct bt_ftp_server *server, uint8_t rsp_code, struct net_buf *buf);
 
@@ -1186,21 +1292,24 @@ int bt_ftp_server_copy(struct bt_ftp_server *server, uint8_t rsp_code, struct ne
  *  @param buf      Buffer with response headers, or NULL.
  *                  If success returned, the function has taken the ownership of @p buf.
  *
- *  @retval 0 on success
- *  @retval -EINVAL @p server is NULL, the server is not in the connected OBEX state, or no
- *          set_permission operation is pending.
- *  @retval Other negative error codes from the underlying OBEX layer.
+ *  @return 0 on success, a negative error code from the underlying OBEX layer,
+ *          or one of the following error codes.
+ *  @retval -EINVAL @p server is NULL or no set_permission operation is pending.
+ *  @retval -ENOTCONN The server is not in the connected OBEX state.
  */
 int bt_ftp_server_set_permission(struct bt_ftp_server *server, uint8_t rsp_code,
 				 struct net_buf *buf);
 
 /** @brief Allocate a PDU buffer for an FTP server response.
  *
- *  Allocates a buffer for building FTP response packets.
- *  The buffer is sized appropriately for the negotiated MTU.
+ *  Allocates a buffer for building FTP response packets. Only headroom for the OBEX and
+ *  transport headers is reserved; the data size is that of the buffers of @p pool.
+ *
+ *  Depending on the calling thread, the allocation may wait until a buffer is free. Must not
+ *  be called from an ISR.
  *
  *  @param server FTP server object, @ref bt_ftp_server.
- *  @param pool   Buffer pool to allocate from (NULL for default pool).
+ *  @param pool   Buffer pool to allocate from, or NULL for the default pool.
  *
  *  @return Allocated buffer, or NULL on allocation failure.
  */
