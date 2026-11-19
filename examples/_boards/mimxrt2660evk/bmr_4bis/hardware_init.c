@@ -138,7 +138,6 @@ static uint64_t SyncTimer_Bclk_Value         = 0; /* Latest BCLK count reported 
 /*${variable:end}*/
 
 static const clock_cguana_avpll_config_t s_audioPll48kConfig = {
-    .startMode    = kCLOCK_CguanaPllStartFull,
     .refFreq      = kCLOCK_CguanaRefFreq24M,
     .ccoBandSel   = 6U, /* 786.432 MHz -> /16 = 49.152 MHz */
     .postDivRatio = 16U,
@@ -148,7 +147,6 @@ static const clock_cguana_avpll_config_t s_audioPll48kConfig = {
 };
 
 static const clock_cguana_avpll_config_t s_audioPll44kConfig = {
-    .startMode    = kCLOCK_CguanaPllStartFull,
     .refFreq      = kCLOCK_CguanaRefFreq24M,
     .ccoBandSel   = 0U, /* 722.5344 MHz -> /16 = 45.1584 MHz */
     .postDivRatio = 16U,
