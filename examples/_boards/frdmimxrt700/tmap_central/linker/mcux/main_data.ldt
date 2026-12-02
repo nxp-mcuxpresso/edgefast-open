@@ -12,3 +12,9 @@
 	    KEEP(*(SORT(.__shell_command*)))
 	    __shell_command_list_end = .;
 	    . = ALIGN(4);
+	    <#if memory.name=="SRAM">
+	    *fsl_xspi.o(.text*)
+	    *fsl_xspi.o(.rodata*)
+	    *mflash_drv.o(.text*)
+	    *mflash_drv.o(.rodata*)
+	    </#if>
