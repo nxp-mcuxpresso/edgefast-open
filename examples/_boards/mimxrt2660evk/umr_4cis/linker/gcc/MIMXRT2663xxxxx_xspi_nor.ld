@@ -164,10 +164,11 @@ SECTIONS
   /* --------------- Main code (.text + ARM unwind tables) ---------------- */
   .text : ALIGN(4)
   {
-    /* Objects that execute from SRAM are excluded from XIP here and placed
-     * explicitly in .app_qacode below. Without these EXCLUDE_FILE entries
-     * .text would claim their sections first (GNU ld: first match wins)
-     * and .app_qacode would link as an empty section. */
+    /* Objects placed in ITCM or SRAM are excluded from XIP here:
+     * XSPI / mflash code and read-only data go to .qacode (ITCM), while
+     * the audio selectors below go to .app_qacode (SRAM0+SRAM1).
+     * Without these EXCLUDE_FILE entries, .text would claim their
+     * sections first (GNU ld: first match wins). */
     *(EXCLUDE_FILE(
         */fsl_xspi.c.obj
         */mflash_drv.c.obj
@@ -373,6 +374,8 @@ SECTIONS
   {
     __qacode_start__ = .;
     *(CodeQuickAccess)
+    *fsl_xspi.c.obj(.text .text* .rodata .rodata*)
+    *mflash_drv.c.obj(.text .text* .rodata .rodata*)
     . = ALIGN(4);
     __qacode_end__ = .;
   } > m_qacode AT > m_text
@@ -387,8 +390,6 @@ SECTIONS
   .app_qacode : ALIGN(4)
   {
     __app_qacode_start__ = .;
-    *fsl_xspi.c.obj(.text .text* .rodata .rodata*)
-    *mflash_drv.c.obj(.text .text* .rodata .rodata*)
     *srCvtFrm.c.obj(.text .text* .rodata .rodata*)
     *attdet.c.obj(.text .text* .rodata .rodata*)
     *bits.c.obj(.text .text* .rodata .rodata*)

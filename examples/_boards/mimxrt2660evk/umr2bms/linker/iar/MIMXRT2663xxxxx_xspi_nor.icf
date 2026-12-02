@@ -172,10 +172,19 @@ define block APP_QACCESS_CODE {
   /* section ro object hello_world.o */
 };
 
-/* Code executed from SRAM0+SRAM1 instead of XIP: the XSPI / mflash driver so
- * that erase and program operations never fetch from the XSPI NOR they are
- * modifying, and the LC3 codec / LE Audio sync path for latency.
- *
+/* XSPI / mflash driver code and read-only data run from ITCM, matching GCC.
+ * Use section-qualified selectors to keep ILINK's ROM initializers in Flash.
+ * Driver .data / .bss remain in RW_DATA / ZI in DTCM.
+ */
+define block FLASH_DRIVER {
+  section .text   object fsl_xspi.o,
+  section .rodata object fsl_xspi.o,
+  section .text   object mflash_drv.o,
+  section .rodata object mflash_drv.o
+};
+
+/* LC3 codec / LE Audio sync path executed from SRAM0+SRAM1 instead of XIP
+ * for latency.
  * Placed in DATAEXT_region (SRAM0+SRAM1, 512K), not QACODE_region (ITCM,
  * 256K): the ITCM cannot hold the LC3 tables, and evkbmimxrt1170 puts the
  * same objects in OCRAM rather than in its ITCM section.
@@ -190,10 +199,6 @@ define block APP_QACCESS_CODE {
  * .data / .bss are deliberately NOT listed: they fall through to RW_DATA / ZI
  * in DTCM, matching the GCC layout. */
 define block RAM_DRIVER {
-  section .text   object fsl_xspi.o,
-  section .rodata object fsl_xspi.o,
-  section .text   object mflash_drv.o,
-  section .rodata object mflash_drv.o,
   section .text   object srCvtFrm.o,
   section .rodata object srCvtFrm.o,
   section .text   object attdet.o,
@@ -330,12 +335,12 @@ initialize by copy with packing = none {
   section NonCacheable_init,
   section DataQuickAccess,
   section CodeQuickAccess,
-  /* Code copied to and executed from SRAM0+SRAM1.
-   * Section-qualified on purpose -- see the RAM_DRIVER block comment. */
   section .text   object fsl_xspi.o,
   section .rodata object fsl_xspi.o,
   section .text   object mflash_drv.o,
   section .rodata object mflash_drv.o,
+  /* Code copied to and executed from SRAM0+SRAM1.
+   * Section-qualified on purpose -- see the RAM_DRIVER block comment. */
   section .text   object srCvtFrm.o,
   section .rodata object srCvtFrm.o,
   section .text   object attdet.o,
@@ -371,7 +376,7 @@ initialize by copy with packing = none {
   /* , section ro object hello_world.o */
 };
 
-/* Readonly (code + .rodata) executes from Flash at its load address;
+/* Remaining readonly (code + .rodata) executes from Flash at its load address;
  * no readonly-init copy directive is needed. */
 
 do not initialize { section .noinit };
@@ -403,6 +408,7 @@ if (isdefinedsymbol(__ram_vector_table__)) {
 place in QACODE_region    { block RW_CODE };
 place in QACODE_region    { block QACCESS_CODE };
 place in QACODE_region    { block APP_QACCESS_CODE };
+place in QACODE_region    { block FLASH_DRIVER };
 
 place in DATA_region      { block QACCESS_DATA };
 place in DATA_region      { block RW_DATA };
